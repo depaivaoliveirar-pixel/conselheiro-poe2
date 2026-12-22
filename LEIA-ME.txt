@@ -13,6 +13,11 @@ JA TENHO A VERSAO ANTIGA (atualizar)
    (O zip "conselheiro-poe2-AAAA-MM-DD.zip" e so para quem esta instalando pela primeira vez: ele zera as listas.)
 3. Abra o abrir.bat de novo.
 
+ATUALIZACOES DAQUI PARA FRENTE
+O app avisa quando tem versao nova (aviso amarelo no topo) e tem o botao "Atualizar agora". Ele baixa so do repositorio oficial
+(github.com/depaivaoliveirar-pixel/conselheiro-poe2), nao mexe nas suas listas e reinicia sozinho.
+Obs.: quem tem uma versao ANTERIOR a 2026.12.22 precisa atualizar na mao uma vez (zip de atualizacao); depois fica automatico.
+
 NOVIDADES DESTA VERSAO
 - "Quanto vale?" nos itens raros (preco pelos anuncios parecidos no site de troca).
 - "Fico com esse?" responde FICAR, DESTRUIR, VENDER NO NPC ou VENDER NO MERCADO (precisa de conta Claude; Ajustes > Conta do Claude > Entrar).
