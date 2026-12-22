@@ -50,9 +50,15 @@ A análise com **IA é opcional** (precisa de uma conta Claude). Sem ela, o rest
 ## Atualizações
 Quando sair versão nova, o app mostra um aviso amarelo com o botão **Atualizar agora**. Ele só baixa deste repositório e **não mexe** no seu personagem, nas suas listas nem no seu histórico.
 
+## Sua opinião ajuda
+Depois de usar uns dias, responda o formulário (leva 2 minutos): [**formulário de feedback**](https://docs.google.com/forms/d/e/1FAIpQLSe3-fLmT9l7kj92rHPj1Cq9Zrks_MiKiFlqLbuLnoejUlGXhg/viewform)
+
 ## Dúvidas e problemas
 - O `GUIA-DO-USUARIO.html` explica tudo passo a passo. O arquivo `PROMPT-PARA-A-IA.txt` pode ser colado numa IA (Claude, ChatGPT...) para ela te guiar.
 - Pode abrir uma *issue* aqui, mas lembre: é um projeto de hobby, sem prazo de resposta.
+
+## Licença
+[MIT](LICENSE): uso livre, com o aviso de direitos e sem nenhuma garantia.
 
 ## Créditos e avisos
 Dados de preço: [poe.ninja](https://poe.ninja). Cálculos: motor do [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2). Imagens e nomes: wiki do jogo e Grinding Gear Games.
