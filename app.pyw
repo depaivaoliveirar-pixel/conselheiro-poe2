@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import threading
+import webbrowser
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,6 +26,7 @@ import caminhos  # noqa: E402
 import imagens  # noqa: E402
 import mercado  # noqa: E402
 import atualizador  # noqa: E402
+import compras  # noqa: E402
 import raros  # noqa: E402
 import oportunidades  # noqa: E402
 import preco  # noqa: E402
@@ -53,7 +55,7 @@ ia_ocupada = threading.Lock()
 
 
 def config():
-    padrao = {"ia": True, "som": True}
+    padrao = {"ia": True, "som": True, "navegador": "padrao"}
     try:
         with open(CONFIG, encoding="utf-8") as f:
             return {**padrao, **json.load(f)}
@@ -215,6 +217,16 @@ def marcar_equipado(arquivo, texto, lugar):
     return {"ok": True}
 
 
+def marcar_comprado(texto, lugar):
+    """"Equipei" a partir de um anúncio do Mercado. Com dois anéis, o segundo vai para o outro dedo."""
+    if lugar in ("Ring 1", "Ring 2"):
+        b = boneco.coletar()
+        ja = (boneco.ler_equipado().get(b["nome"]) or {}).get("slots", {})
+        if lugar in ja:
+            lugar = "Ring 2" if lugar == "Ring 1" else "Ring 1"
+    return marcar_equipado(None, texto, lugar)
+
+
 def situacao_setup():
     """O que o app achou neste PC e o que está escolhido, para a tela de Ajustes."""
     with open(os.path.join(AQUI, "personagens.json"), encoding="utf-8") as f:
@@ -300,6 +312,7 @@ def desejos_com_preco():
 
 
 NOTA_MINIMA = 5  # ganho mínimo (nota do mercado.py) para um anúncio contar como bom
+compras.prioridades_de = lambda b: prioridades(b)
 INTERVALO_VIGIA = 900  # segundos entre checagens
 vigia_estado = {}  # lugar -> {"hora", "achados", "erro"}
 acordar_vigia = threading.Event()
@@ -348,6 +361,11 @@ def vigiar():
             ultima = vigia_estado.get(build_atual() + "|" + v["lugar"], {}).get("hora", 0)
             if time.time() - ultima >= INTERVALO_VIGIA:
                 checar_vigia(v)
+        if time.time() - ultimo_pedido < 300:  # só com a janela aberta: refaz "O que comprar" se o personagem mudou
+            try:
+                compras.atualizar()
+            except Exception as erro:
+                print("Erro compras:", repr(erro))
         acordar_vigia.wait(60)
         acordar_vigia.clear()
 
@@ -479,7 +497,7 @@ class Pedidos(BaseHTTPRequestHandler):
             elif url.path == "/api/setup":
                 self.responder(situacao_setup())
             elif url.path == "/api/estado":
-                self.responder({"ia": config()["ia"], "som": config()["som"], "captura": captura_ligada(), "capturas": ler_capturas(), "pob_salvo": pob_salvo_em()})
+                self.responder({"ia": config()["ia"], "som": config()["som"], "navegador": config()["navegador"], "captura": captura_ligada(), "capturas": ler_capturas(), "pob_salvo": pob_salvo_em()})
             elif url.path == "/api/desejos":
                 self.responder(desejos_com_preco())
             elif url.path == "/api/oportunidades":
@@ -495,6 +513,9 @@ class Pedidos(BaseHTTPRequestHandler):
                 nome = os.path.basename(q.get("n", ""))
                 with open(os.path.join(CAPTURAS, nome), encoding="utf-8", errors="replace") as f:
                     self.responder(raros.estimar(f.read()))
+            elif url.path == "/api/comprar":
+                compras.atualizar()
+                self.responder(compras.ler())
             elif url.path == "/api/versao":
                 self.responder(atualizador.conferir())
             elif url.path == "/api/historico":
@@ -518,15 +539,30 @@ class Pedidos(BaseHTTPRequestHandler):
             dados = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 20000)) or b"{}")
             if self.path == "/api/config":
                 novo = {**config(), **{k: bool(v) for k, v in dados.items() if k in ("ia", "som")}}
+                if dados.get("navegador") in ("padrao", "edge", "chrome"):
+                    novo["navegador"] = dados["navegador"]
                 with open(CONFIG, "w", encoding="utf-8") as f:
                     json.dump(novo, f)
                 self.responder({"ok": True})
+            elif self.path == "/api/comprar_refazer":
+                compras.atualizar(forcar=True)
+                self.responder(compras.ler())
             elif self.path == "/api/atualizar":
                 self.responder(atualizador.atualizar())
                 threading.Timer(1.5, atualizador.reiniciar).start()
+            elif self.path == "/api/link_anuncio":
+                self.responder(mercado.link_do_anuncio(str(dados.get("conta", "")), str(dados.get("base", ""))))
+            elif self.path == "/api/abrir_link":
+                url = str(dados.get("url", ""))
+                if not url.startswith("https://"):
+                    raise ValueError("Só abro endereços https.")
+                abrir_url(url)
+                self.responder({"ok": True})
             elif self.path == "/api/abrir_pob":
                 abrir_pob()
                 self.responder({"ok": True})
+            elif self.path == "/api/equipei_comprado":
+                self.responder(marcar_comprado(str(dados.get("texto", ""))[:6000], str(dados.get("lugar", ""))))
             elif self.path == "/api/equipei":
                 if dados.get("desfazer"):
                     todos = boneco.ler_equipado()
@@ -588,13 +624,32 @@ class Pedidos(BaseHTTPRequestHandler):
             self.responder({"erro": str(erro)}, codigo=500)
 
 
+def exe_do_navegador(nome):
+    """Caminho do Edge ou do Chrome neste PC (ou None)."""
+    if nome == "edge":
+        pastas = [os.path.join(b or "", "Microsoft", "Edge", "Application", "msedge.exe")
+                  for b in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"))]
+    elif nome == "chrome":
+        pastas = [os.path.join(b or "", "Google", "Chrome", "Application", "chrome.exe")
+                  for b in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA"))]
+    else:
+        return None
+    return next((c for c in pastas if os.path.exists(c)), None)
+
+
+def abrir_url(url, como_janela=False):
+    """Abre no navegador que o jogador escolheu em Ajustes (padrão: o do Windows)."""
+    exe = exe_do_navegador(config().get("navegador", "padrao"))
+    if exe:
+        subprocess.Popen([exe, f"--app={url}", "--window-size=1180,820"] if como_janela else [exe, url])
+    elif como_janela:
+        os.startfile(url)
+    else:
+        webbrowser.open(url)
+
+
 def abrir_janela():
-    for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles")):
-        edge = os.path.join(base or "", "Microsoft", "Edge", "Application", "msedge.exe")
-        if os.path.exists(edge):
-            subprocess.Popen([edge, f"--app={ENDERECO}", "--window-size=1180,820"])
-            return
-    os.startfile(ENDERECO)
+    abrir_url(ENDERECO, como_janela=True)
 
 
 def fechar_quando_parado(servidor):

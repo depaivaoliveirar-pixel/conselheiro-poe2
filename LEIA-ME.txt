@@ -1,16 +1,16 @@
-Conselheiro de Path of Exile 2 - versao de testes (21/12/2026)
+Conselheiro de Path of Exile 2 - versao de testes (22/12/2026)
 
 PRIMEIRA VEZ
-1. Extraia o zip "conselheiro-poe2-AAAA-MM-DD.zip" numa pasta (ex.: Documentos).
+1. Extraia o zip "conselheiro-poe2-AAAA.MM.DD.zip" numa pasta (ex.: Documentos).
 2. Abra o GUIA-DO-USUARIO.html e leia (2 minutos).
 3. Dois cliques em abrir.bat. Na primeira vez ele abre em Ajustes: escolha o seu personagem do Path of Building e salve.
 4. Se travar, cole o texto de PROMPT-PARA-A-IA.txt na sua IA (Claude, ChatGPT...) e ela te guia.
 
 JA TENHO A VERSAO ANTIGA (atualizar)
 1. Feche o programa (feche a janela do Edge; se o app continuar, reinicie o PC ou encerre o "pythonw" no Gerenciador de Tarefas).
-2. Use o zip "conselheiro-poe2-atualizacao-AAAA-MM-DD.zip" e extraia POR CIMA da pasta antiga, aceitando substituir.
+2. Use o zip "conselheiro-poe2-atualizacao-AAAA.MM.DD.zip" e extraia POR CIMA da pasta antiga, aceitando substituir.
    Esse zip NAO mexe nas suas listas (desejos, vigias) nem no seu personagem.
-   (O zip "conselheiro-poe2-AAAA-MM-DD.zip" e so para quem esta instalando pela primeira vez: ele zera as listas.)
+   (O zip "conselheiro-poe2-AAAA.MM.DD.zip" e so para quem esta instalando pela primeira vez: ele zera as listas.)
 3. Abra o abrir.bat de novo.
 
 ATUALIZACOES DAQUI PARA FRENTE
@@ -19,6 +19,11 @@ O app avisa quando tem versao nova (aviso amarelo no topo) e tem o botao "Atuali
 Obs.: quem tem uma versao ANTERIOR a 2026.12.22 precisa atualizar na mao uma vez (zip de atualizacao); depois fica automatico.
 
 NOVIDADES DESTA VERSAO
+- Nova aba "O que comprar": o que falta no personagem, os itens do Mercado que mais ajudam (com preco) e as gemas que faltam para o guia. Refaz sozinha quando voce muda de item ou nivel.
+- "Ja comprei e vesti: Equipei este" dentro do "Quero comprar" (atualiza o personagem na tela com um clique).
+- "Abrir este item no site de troca" cai direto nos itens daquele vendedor.
+- Ajustes > Navegador: escolha Chrome, Edge ou o padrao do Windows (vale para a janela e para os links).
+- Botao "Atualizar personagem" (abre o Path of Building com os passos da importacao).
 - "Quanto vale?" nos itens raros (preco pelos anuncios parecidos no site de troca).
 - "Fico com esse?" responde FICAR, DESTRUIR, VENDER NO NPC ou VENDER NO MERCADO (precisa de conta Claude; Ajustes > Conta do Claude > Entrar).
 - "O que fiz": Fiquei / Destrui / Vendi NPC / Vendi mercado. O item sai da lista e fica no historico. Tem "Apagar todos".

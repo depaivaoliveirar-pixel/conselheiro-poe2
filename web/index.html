@@ -118,6 +118,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
   <div class="marca">Conselheiro</div>
   <div class="sub">companheiro de Path of Exile 2</div>
   <button data-aba="boneco" class="ativo">Meu personagem</button>
+  <button data-aba="comprar">O que comprar</button>
   <button data-aba="gemas">Gemas</button>
   <button data-aba="drops">O que caiu</button>
   <button data-aba="mercado">Mercado<span id="aviso-mercado" hidden> ●</span></button>
@@ -142,6 +143,14 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
       <div class="cartao"><h2>Resistências</h2><div id="resistencias"></div><div class="fraco" id="nota-res"></div></div>
       <div class="cartao"><h2>O que resolver primeiro</h2><div id="prioridades"></div></div>
     </div>
+  </section>
+
+  <section class="aba" id="comprar">
+    <div class="topo"><div><h1>O que comprar agora</h1><div class="fraco" id="comprar-info">O app compara o seu personagem com o que o guia pede e mostra o que mais ajuda. Atualiza sozinho quando você troca de item, sobe de nível ou importa no Path of Building.</div></div>
+      <button class="acao leve" id="comprar-refazer">Refazer agora</button></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Primeiro, o que falta</h2><div id="comprar-prioridades"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Itens que mais ajudam</h2><div class="fraco">Ordenados pelo ganho em relação ao preço. Clique em Quero comprar para ver o passo a passo.</div><div id="comprar-itens"></div></div>
+    <div class="cartao"><h2>Gemas que faltam para o guia</h2><div id="comprar-gemas"></div></div>
   </section>
 
   <section class="aba" id="gemas">
@@ -210,6 +219,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
       <button class="acao leve" id="som"></button></div>
     <div class="cartao troca"><div><h2>Análise com IA</h2><div class="fraco">Desligada, o app mostra só personagem, itens e preços, sem mandar nada para a IA.</div></div>
       <button class="acao leve" id="ia"></button></div>
+    <div class="cartao troca" style="margin-top:16px"><div><h2>Navegador</h2><div class="fraco">Em qual navegador abrir esta janela e os links (como o site de troca). Vale na próxima vez que abrir o app.</div></div>
+      <select id="navegador"><option value="padrao">O padrão do Windows</option><option value="chrome">Google Chrome</option><option value="edge">Microsoft Edge</option></select></div>
     <div class="cartao troca" style="margin-top:16px"><div><h2>Conta do Claude</h2><div class="fraco" id="login-estado">Verificando...</div></div>
       <button class="acao leve" id="login">Entrar na conta</button></div>
   </section>
@@ -236,6 +247,7 @@ function abrir(aba){
   document.querySelectorAll(".aba").forEach(s => s.classList.toggle("ativa", s.id === aba));
   $("main").scrollTop = 0;
   if(aba === "ajustes" && window.verLogin) verLogin();
+  if(aba === "comprar") carregarComprar();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => abrir(b.dataset.aba));
 
@@ -483,10 +495,31 @@ function cartaoAnuncio(x, r){
       el("div", "", `2. Abra o site de troca (link abaixo). Este item é o nº ${x.posicao} da lista, que está ordenada do mais barato.${x.online ? "" : " O vendedor está OFFLINE agora: escolha outro."}`),
       el("div", "", `3. Clique em "Direct Whisper" nele (o login no site é seu). Aceite o convite para o grupo e vá ao esconderijo dele.`),
       el("div", "", `4. Quando ele abrir a troca, CONFIRA o item e o preço na janela antes de aceitar.`));
-    const link = el("a", "", "Abrir o site de troca"); link.href = x.link || r.link || "#"; link.target = "_blank"; link.rel = "noreferrer"; guia.append(link);
+    const link = el("a", "", "Abrir este item no site de troca"); link.href = x.link || r.link || "#"; link.target = "_blank"; link.rel = "noreferrer";
+    link.onclick = async e => {  // cai só nos itens deste vendedor, não na busca geral
+      if(!x.conta) return;
+      e.preventDefault(); e.stopPropagation();
+      link.textContent = "Abrindo…";
+      try{ const d = await pedir("/api/link_anuncio", {conta: x.conta, base: x.base}); await pedir("/api/abrir_link", {url: d.link}); link.textContent = "Abrir este item no site de troca"; }
+      catch(erro){ link.textContent = erro.message; }
+    };
+    guia.append(link);
     const copiar = el("button", "acao leve", "Copiar mensagem ao vendedor");
     copiar.onclick = async () => { try{ await navigator.clipboard.writeText(x.mensagem); copiar.textContent = "Copiada!"; }catch(e){ copiar.textContent = "Não consegui copiar"; } };
     guia.append(el("div", "", ""), copiar);
+    if(x.texto){
+      const vesti = el("button", "acao leve", "Já comprei e vesti: Equipei este");
+      vesti.title = "Atualiza o seu personagem na tela (estimativa) sem mexer no Path of Building";
+      vesti.onclick = async () => {
+        vesti.disabled = true; vesti.textContent = "Atualizando…";
+        try{
+          const d = await pedir("/api/equipei_comprado", {texto: x.texto, lugar: x.lugar_troca});
+          vesti.textContent = d.aviso || "Pronto! Veja em Meu personagem";
+          if(!d.aviso) carregarBoneco();
+        }catch(e){ vesti.textContent = "Não deu certo: " + e.message; vesti.disabled = false; }
+      };
+      guia.append(el("div", "", ""), el("div", "fraco", "5. Depois de vestir o item no jogo:"), vesti);
+    }
   };
   topo.append(nome, comprar, botao); caixa.append(topo, guia);
   x.mods.forEach(m => caixa.append(el("div", "mod" + (PISTAS.some(p => p.test(m)) ? " bom" : ""), m)));
@@ -538,6 +571,29 @@ $("#form-desejo").onsubmit = async e => {
   carregarDesejos();
 };
 setInterval(carregarDesejos, 600000);
+
+let comprarTimer = null;
+async function carregarComprar(){
+  clearTimeout(comprarTimer);
+  let d;
+  try{ d = await pedir("/api/comprar"); }catch(e){ return encher("#comprar-itens", [el("div", "desce", e.message)]); }
+  const aguardo = d.espera > 0 ? `O site de troca pediu um tempo (${Math.ceil(d.espera / 60)} min). O app tenta de novo sozinho.` : "";
+  const info = aguardo ? aguardo : d.calculando ? (d.progresso || "Calculando…") : d.feito_em ? `Atualizado há ${n((Date.now()/1000 - d.feito_em)/60)} min` : "Calculando pela primeira vez…";
+  $("#comprar-refazer").textContent = d.calculando ? info : "Refazer agora";
+  $("#comprar-refazer").disabled = d.calculando;
+  encher("#comprar-prioridades", (d.prioridades || []).length ? d.prioridades.map(p => {
+    const l = el("div", ""); l.append(el("strong", p.grau === "alto" ? "desce" : "", p.titulo + ": "), el("span", "", p.texto)); return l; })
+    : [el("div", "fraco", d.calculando ? info : "Nada urgente.")]);
+  const nivel = parseInt($("#info").textContent.match(/nível (\d+)/)?.[1] || 0);
+  encher("#comprar-itens", d.itens && d.itens.length ? d.itens.map(x => {
+    const c = cartaoAnuncio(x, {nivel_boneco: nivel, link: x.link}); c.prepend(el("div", "fraco", "Para o lugar: " + x.lugar)); return c; })
+    : [el("div", "fraco", d.calculando ? info + " (leva alguns minutos na primeira vez)" : d.erro || "Nada melhor que o que você já usa foi encontrado agora.")]);
+  encher("#comprar-gemas", d.gemas && d.gemas.length ? d.gemas.map(g => {
+    const l = el("div", ""); l.append(el("strong", "", g.nome), el("span", "fraco", ` (${g.tipo}) · ` + (g.exaltados == null ? "sem preço aqui (costuma ser barata)" : "≈ " + n(g.exaltados) + " exalted"))); return l; })
+    : [el("div", "fraco", d.calculando ? info : "Nenhuma gema faltando para o guia.")]);
+  if(d.calculando || !d.feito_em) comprarTimer = setTimeout(carregarComprar, d.espera > 0 ? 30000 : 4000);
+}
+$("#comprar-refazer").onclick = async () => { await pedir("/api/comprar_refazer", {}); carregarComprar(); };
 
 async function carregarOportunidades(){
   let d;
@@ -613,6 +669,7 @@ async function atualizarEstado(){
   $("#estado-captura").textContent = d.captura ? "Captura ligada" : "Captura desligada";
   $("#ligar").textContent = d.captura ? "Desligar captura" : "Ligar captura";
   somLigado = d.som;
+  if(document.activeElement !== $("#navegador")) $("#navegador").value = d.navegador;
   $("#som").textContent = d.som ? "Ligado · desligar" : "Desligado · ligar";
   $("#ia").textContent = d.ia ? "Ligada · desligar" : "Desligada · ligar";
   document.querySelector('nav [data-aba="perguntar"]').hidden = !d.ia;
@@ -647,6 +704,14 @@ $("#form-setup").onsubmit = async e => {
   catch(x){ $("#setup-estado").textContent = x.message; return; }
   abrir("boneco"); carregarBoneco(); carregarDesejos(); carregarVigias();
 };
+$("#navegador").onchange = async e => { await pedir("/api/config", {navegador: e.target.value}); };
+// links externos abrem no navegador escolhido em Ajustes, não no que está rodando esta janela
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[target=_blank]");
+  if(!a || !a.href.startsWith("https://")) return;
+  e.preventDefault();
+  pedir("/api/abrir_link", {url: a.href}).catch(() => window.open(a.href, "_blank"));
+});
 $("#som").onclick = async () => { await pedir("/api/config", {som: !somLigado}); atualizarEstado(); };
 const NOMES_DECISAO = {fiquei: "Fiquei", destrui: "Destruí", npc: "Vendi NPC", mercado: "Vendi mercado"};
 async function carregarHistorico(){

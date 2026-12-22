@@ -37,8 +37,24 @@ MOEDAS = {"exalted": "Exalted Orb", "divine": "Divine Orb", "chaos": "Chaos Orb"
 QUALIDADE = {0: "NORMAL", 1: "MAGIC", 2: "RARE", 3: "UNIQUE"}
 
 
+ARQUIVO_BLOQUEIO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache", "bloqueio.json")
+
+
+def _ler_bloqueio():
+    try:
+        with open(ARQUIVO_BLOQUEIO, encoding="utf-8") as f:
+            return float(json.load(f).get("ate", 0))
+    except (OSError, ValueError):
+        return 0
+
+
+bloqueado_ate = _ler_bloqueio()  # o site de troca mandou esperar: nada é pedido antes disso (vale mesmo se o app reiniciar)
+
+
 def pedir(url, corpo=None):
-    global ultimo
+    global ultimo, bloqueado_ate
+    if time.time() < bloqueado_ate:
+        raise RuntimeError(f"O site de troca pediu para esperar. Tente de novo em {int(bloqueado_ate - time.time())} s.")
     espera = INTERVALO - (time.time() - ultimo)
     if espera > 0:
         time.sleep(espera)
@@ -49,7 +65,15 @@ def pedir(url, corpo=None):
             return json.load(r)
     except urllib.error.HTTPError as erro:
         if erro.code == 429:
-            raise RuntimeError(f"O site pediu para esperar {erro.headers.get('Retry-After', '?')} s. Tente depois.")
+            espera = int(erro.headers.get("Retry-After", "60") or 60)
+            bloqueado_ate = time.time() + espera
+            try:
+                os.makedirs(os.path.dirname(ARQUIVO_BLOQUEIO), exist_ok=True)
+                with open(ARQUIVO_BLOQUEIO, "w", encoding="utf-8") as f:
+                    json.dump({"ate": bloqueado_ate}, f)
+            except OSError:
+                pass
+            raise RuntimeError(f"O site pediu para esperar {espera} s. Tente depois.")
         raise RuntimeError(f"O site de troca respondeu {erro.code}.")
     except OSError:
         raise RuntimeError("Não consegui falar com o site de troca.")
@@ -109,6 +133,19 @@ def pontos(b, antes, depois):
     return nota
 
 
+def link_do_anuncio(conta, base):
+    """Endereço de uma busca no site de troca só com os itens daquele vendedor e daquela base (cai direto no anúncio)."""
+    if not conta or not base:
+        raise ValueError("Faltam o vendedor e o tipo do item.")
+    liga = preco.liga()
+    corpo = {"query": {"status": {"option": "any"}, "type": base,
+                       "filters": {"trade_filters": {"filters": {"account": {"input": conta}}}}},
+             "sort": {"price": "asc"}}
+    with trava:
+        busca = pedir(API + "search/poe2/" + urllib.parse.quote(liga), corpo)
+    return {"link": SITE + urllib.parse.quote(liga) + "/" + busca["id"], "total": busca["total"]}
+
+
 def procurar(lugar, teto=None, quantidade=20):
     """teto: preço máximo em exalted (opcional)."""
     if lugar not in CATEGORIAS:
@@ -154,6 +191,7 @@ def _procurar(lugar, maximo, quantidade):
                         "nota": pontos(b, r["antes"], troca["depois"]), "ignoradas": r["ignoradas"],
                         "mods": [limpar(m["description"]) for k in ("implicitMods", "explicitMods") for m in item.get(k, [])],
                         "mensagem": a["listing"].get("whisper", ""), "online": bool(a["listing"]["account"].get("online")),
+                        "texto": texto_do_item(item), "lugar_troca": troca["lugar"], "conta": a["listing"]["account"].get("name", ""), "base": item.get("baseType") or item.get("typeLine", ""),
                         "posicao": posicao, "valor": p.get("amount"), "moeda": MOEDAS.get(p.get("currency"), p.get("currency", ""))})
     try:  # ícone da moeda do preço, para mostrar o que levar no inventário
         icones = imagens.enderecos(["File:%s inventory icon.png" % m for m in {x["moeda"] for x in achados if x["moeda"]}])
