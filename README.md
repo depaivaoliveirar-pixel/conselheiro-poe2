@@ -58,7 +58,7 @@ Depois de usar uns dias, responda o formulário (leva 2 minutos): [**formulário
 - Pode abrir uma *issue* aqui, mas lembre: é um projeto de hobby, sem prazo de resposta.
 
 ## Licença
-[MIT](LICENSE): uso livre, com o aviso de direitos e sem nenhuma garantia.
+[PolyForm Noncommercial 1.0.0](LICENSE): **uso livre e gratuito para fins não comerciais** (pessoal, hobby, estudo, entre amigos). Uso comercial, como vender o programa ou usá-lo num serviço pago, **não é permitido** sem autorização do autor. Sem nenhuma garantia.
 
 ## Créditos e avisos
 Dados de preço: [poe.ninja](https://poe.ninja). Cálculos: motor do [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2). Imagens e nomes: wiki do jogo e Grinding Gear Games.
