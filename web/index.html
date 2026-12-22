@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conselheiro</title>
+<style>
+:root{
+  --fundo:#0e0d0c; --painel:#181614; --painel2:#211e1a; --borda:#332e27;
+  --texto:#e9e3d8; --fraco:#a19787; --ouro:#d2a857; --ouro-fraco:#8a7040;
+  --bom:#7fb069; --medio:#e0a84e; --ruim:#d8604c;
+  --fogo:#e0684b; --gelo:#5fa8d8; --raio:#e2c84f;
+  --titulo:"Palatino Linotype","Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(1200px 500px at 70% -10%,#2a2016 0,transparent 60%),var(--fundo);
+  color:var(--texto);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:220px 1fr;overflow:hidden}
+nav{border-right:1px solid var(--borda);padding:22px 14px;display:flex;flex-direction:column;gap:4px;background:#121110}
+.marca{font-family:var(--titulo);font-size:21px;color:var(--ouro);letter-spacing:.04em;padding:0 10px}
+.sub{font-size:12px;color:var(--fraco);padding:0 10px 18px}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:var(--fraco);border:1px solid transparent}
+nav button:hover{color:var(--texto);background:var(--painel)}
+nav button.ativo{color:var(--texto);background:var(--painel2);border-color:var(--borda);box-shadow:inset 3px 0 0 var(--ouro)}
+.rodape{margin-top:auto;font-size:12px;color:var(--fraco);padding:0 10px;display:flex;align-items:center;gap:8px}
+.ponto{width:8px;height:8px;border-radius:50%;background:var(--ruim);flex:none}
+.ponto.on{background:var(--bom);box-shadow:0 0 8px var(--bom)}
+main{overflow:auto;padding:28px 34px 40px}
+.aba{display:none;max-width:980px;margin:0 auto}
+.aba.ativa{display:block}
+h1{font-family:var(--titulo);font-weight:400;font-size:28px;line-height:1.2}
+h2{font-family:var(--titulo);font-weight:400;font-size:17px;color:var(--ouro);margin-bottom:12px}
+.topo{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.fraco{color:var(--fraco);font-size:13px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.cartao{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:18px 20px}
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.numero{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:12px 16px}
+.numero b{display:block;font-family:var(--titulo);font-size:26px;font-weight:400;font-variant-numeric:tabular-nums}
+.numero span{font-size:12px;color:var(--fraco)}
+.res{margin-bottom:14px}
+.res .linha{display:flex;justify-content:space-between;margin-bottom:5px}
+.barra{height:10px;background:#0b0a09;border-radius:6px;position:relative;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:6px}
+.barra u{position:absolute;left:75%;top:0;bottom:0;width:2px;background:var(--texto);opacity:.6}
+.prio{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--borda)}
+.prio:first-of-type{border-top:0;padding-top:0}
+.selo{width:6px;border-radius:4px;background:var(--medio);flex:none}
+.selo.alto{background:var(--ruim)}
+.lista{list-style:none}
+.lista li{padding:9px 0;border-top:1px solid var(--borda)}
+.lista li:first-child{border-top:0}
+.chip{display:inline-block;border:1px solid var(--borda);background:var(--painel2);border-radius:20px;padding:1px 10px;margin:4px 4px 0 0;font-size:13px}
+.chip.falta{border-color:var(--ouro-fraco);color:var(--ouro)}
+details summary{cursor:pointer;font-weight:600}
+details div{color:var(--fraco);font-size:13px;padding-top:6px}
+input,textarea,select{font:inherit;color:var(--texto);background:#0b0a09;border:1px solid var(--borda);border-radius:8px;padding:9px 12px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--ouro-fraco);outline-offset:1px}
+.acao{font:inherit;cursor:pointer;background:var(--ouro);color:#1a1308;border:0;border-radius:8px;padding:9px 18px;font-weight:600}
+.acao.leve{background:transparent;color:var(--ouro);border:1px solid var(--ouro-fraco)}
+.acao:disabled{opacity:.5;cursor:wait}
+.busca{display:flex;gap:8px;margin-bottom:16px}
+.busca input,.busca textarea{flex:1}
+.item{margin-bottom:14px}
+.item .cabeca{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.mod{font-size:14px;color:var(--fraco)}
+.mod.bom{color:var(--bom);font-weight:600}
+.item img{max-width:100%;border-radius:8px;margin-top:10px}
+.resposta{white-space:pre-wrap;margin-top:12px;border-left:3px solid var(--ouro);padding:4px 0 4px 14px}
+.eu{color:var(--fraco);margin-top:18px}
+.vazio{text-align:center;color:var(--fraco);padding:44px 20px}
+.troca{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.erro{color:var(--ruim)}
+.achado{border-top:1px solid var(--borda);padding:12px 0}
+.achado:first-child{border-top:0}
+.achado .cabeca{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.achado .preco{color:var(--ouro);font-weight:600}
+.alerta{border:1px solid var(--ouro-fraco);border-radius:10px;padding:10px 14px;color:var(--ouro);margin-bottom:14px;font-size:14px}
+.botoes{display:flex;gap:8px;flex-wrap:wrap}
+.troca-item{margin-top:14px;border-left:3px solid var(--ouro);padding-left:14px}
+.tabela{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.tabela td{padding:2px 18px 2px 0}
+.sobe{color:var(--bom);font-weight:600}.desce{color:var(--ruim);font-weight:600}
+.equipamento{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-bottom:16px}
+.inventario{--c:52px;display:grid;grid-template-columns:repeat(8,var(--c));grid-auto-rows:var(--c);gap:4px}
+.cintura{--c:52px;display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:12px}
+.slot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid var(--borda);border-radius:6px;background:#0b0a09;font-size:11px;line-height:1.25;color:var(--fraco);text-align:center;min-width:0;min-height:0}
+.slot img{width:100%;height:100%;object-fit:contain;padding:2px}
+.slot:hover,.slot.ativo{border-color:var(--ouro);box-shadow:0 0 10px #d2a85755}
+.slot:focus-visible{outline:2px solid var(--ouro-fraco);outline-offset:1px}
+.slot.vazia{cursor:default;border-style:dashed;box-shadow:none;border-color:var(--borda);opacity:.5}
+.cintura .slot{width:var(--c);height:var(--c)}
+.cintura .frasco{height:calc(var(--c)*2)}
+.r-MAGIC{--rar:#8888ff}.r-RARE{--rar:#e8dc6a}.r-UNIQUE,.r-RELIC{--rar:#d9823b}
+.slot[class*=" r-"]{border-color:color-mix(in srgb,var(--rar) 45%,var(--borda))}
+.lado{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.arte{width:182px;max-width:100%;flex:none;align-self:center;margin-top:18px;border:1px solid var(--ouro-fraco);border-radius:10px}
+.detalhe{padding:14px 20px 18px}
+.arte:not([hidden]) + .detalhe{border-top:1px solid var(--borda);margin-top:16px}
+.detalhe strong{color:var(--rar,var(--texto));font-family:var(--titulo);font-size:18px;font-weight:400;display:block}
+@media(max-width:1060px){.equipamento{grid-template-columns:1fr}.inventario,.cintura{justify-content:center}}
+@media(max-width:520px){.inventario,.cintura{--c:36px}}
+@media(max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  nav{flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--borda)}
+  .marca,.sub,.rodape{display:none}
+  main{padding:18px}
+}
+  .veredito{display:block;font-size:1.15em;color:var(--ouro,#e0b04a);margin-bottom:4px}
+  .decisoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .acao.pequeno{padding:3px 9px;font-size:.85em}
+  .resposta a{color:#e0b04a;display:inline-block;margin:6px 0}
+</style>
+</head>
+<body>
+<nav>
+  <div class="marca">Conselheiro</div>
+  <div class="sub">companheiro de Path of Exile 2</div>
+  <button data-aba="boneco" class="ativo">Meu personagem</button>
+  <button data-aba="gemas">Gemas</button>
+  <button data-aba="drops">O que caiu</button>
+  <button data-aba="mercado">Mercado<span id="aviso-mercado" hidden> ●</span></button>
+  <button data-aba="precos">Preços</button>
+  <button data-aba="perguntar">Perguntar</button>
+  <button data-aba="ajustes">Ajustes</button>
+  <div class="rodape"><span class="ponto" id="ponto"></span><span id="estado-captura">Captura desligada</span></div>
+</nav>
+<main>
+  <div class="alerta" id="aviso-versao" hidden style="margin-bottom:12px"></div>
+  <section class="aba ativa" id="boneco">
+    <div class="topo">
+      <div><h1 id="nome">Carregando…</h1><div class="fraco" id="info"></div><div id="slot-pob" style="margin:6px 0"></div><div class="alerta" id="aviso-equipei" hidden></div><div class="alerta" id="aviso-velho" hidden></div><div class="alerta" id="toast-pob" hidden>O Path of Building salvou o personagem: atualizei os números aqui. Não precisa reiniciar o app.</div></div>
+      <label class="fraco">Comparar com <select id="estagio"></select></label>
+    </div>
+    <div class="equipamento">
+      <div class="cartao"><h2>Equipamento</h2><div class="inventario" id="inventario"></div><div class="cintura" id="cintura"></div></div>
+      <div class="cartao lado"><img class="arte" id="arte" alt="" hidden><div class="detalhe" id="detalhe"></div></div>
+    </div>
+    <div class="numeros" id="numeros"></div>
+    <div class="grade">
+      <div class="cartao"><h2>Resistências</h2><div id="resistencias"></div><div class="fraco" id="nota-res"></div></div>
+      <div class="cartao"><h2>O que resolver primeiro</h2><div id="prioridades"></div></div>
+    </div>
+  </section>
+
+  <section class="aba" id="gemas">
+    <div class="topo"><h1>Gemas</h1><div class="fraco" id="info-estagio"></div></div>
+    <div class="grade">
+      <div class="cartao"><h2>Faltam para o guia</h2><ul class="lista" id="faltas"></ul></div>
+      <div class="cartao"><h2>Gemas equipadas</h2><ul class="lista" id="equipadas"></ul></div>
+    </div>
+  </section>
+
+  <section class="aba" id="drops">
+    <div class="topo"><div><h1>O que caiu</h1><div class="fraco">No jogo: mouse sobre o item e Ctrl+C. F9 guarda um print.</div></div>
+      <button class="acao leve" id="ligar">Ligar captura</button></div>
+    <div class="alerta">Para o app calcular um item, o jogo precisa estar <strong>em inglês</strong>.</div>
+    <form class="busca" id="form-comparar"><textarea id="colado" rows="2" placeholder="Ou cole aqui o texto de um item (do jogo ou do site de troca)"></textarea><button class="acao">E se eu vestir?</button></form>
+    <div id="colado-resultado"></div>
+    <div style="margin-top:16px;text-align:right"><button class="acao leve" id="apagar-todos">Apagar todos os itens da lista</button></div>
+    <div id="itens" style="margin-top:8px"></div>
+    <details style="margin-top:16px"><summary class="fraco">Histórico do que decidi</summary><div id="historico" class="fraco" style="margin-top:8px"></div></details>
+  </section>
+
+  <section class="aba" id="mercado">
+    <div class="topo"><div><h1>Mercado</h1><div class="fraco">O app só olha e ordena: quem negocia e compra é você, no jogo.</div></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Procurar para o meu equipamento</h2>
+      <form class="busca" id="form-mercado"><select id="lugar-mercado"></select><button class="acao">Procurar</button></form>
+      <div class="fraco">Pega os 20 anúncios mais baratos com o que o seu personagem precisa e calcula o ganho de cada um. Leva cerca de 30 segundos.</div>
+      <div id="resultado-mercado"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Vigias de equipamento <span class="fraco">(desta build)</span></h2>
+      <form class="busca" id="form-vigia"><select id="lugar-vigia"></select>
+        <input id="vigia-max" type="number" min="1" step="any" placeholder="Pago até (exalted)" style="max-width:190px"><button class="acao">Vigiar</button></form>
+      <div class="fraco">O app confere a cada 15 minutos, com ele aberto, e mostra aqui só o que melhora o seu personagem dentro do seu preço.</div>
+      <div id="vigias"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Oportunidades <span class="fraco">(teste)</span></h2>
+      <div class="fraco">Itens cujo preço de mercado está subindo, com gente comprando e vendendo. O app guarda o palpite de cada dia e confere depois se acertou: assim a gente descobre se vale confiar.</div>
+      <div id="oportunidades"></div></div>
+    <div class="cartao"><h2>Lista de desejos <span class="fraco">(desta build)</span></h2>
+      <form class="busca" id="form-desejo"><input id="desejo-nome" placeholder="Nome em inglês, ex.: Raven Mask" autocomplete="off">
+        <input id="desejo-alvo" type="number" min="0" step="any" placeholder="Pago até (exalted)" style="max-width:190px"><button class="acao">Vigiar</button></form>
+      <div class="fraco">Moedas, runas, essências e únicos. Fonte: poe.ninja, atualizado a cada 10 minutos com o app aberto.</div>
+      <ul class="lista" id="desejos"></ul></div>
+  </section>
+
+  <section class="aba" id="precos">
+    <div class="topo"><div><h1>Preços</h1><div class="fraco">Moedas, runas, essências, gemas e únicos. Nome em inglês. Fonte: poe.ninja.</div></div></div>
+    <form class="busca" id="form-preco"><input id="q" placeholder="Ex.: Divine Orb" autocomplete="off"><button class="acao">Buscar</button></form>
+    <div id="resultado"></div>
+  </section>
+
+  <section class="aba" id="perguntar">
+    <div class="topo"><div><h1>Perguntar</h1><div class="fraco">A IA conhece seu personagem e a build. No jogo, segure F10 para falar.</div></div></div>
+    <form class="busca" id="form-ia"><textarea id="texto" rows="2" placeholder="O que eu compro primeiro?"></textarea><button class="acao">Enviar</button></form>
+    <div id="conversa"></div>
+  </section>
+
+  <section class="aba" id="ajustes">
+    <div class="topo"><h1>Ajustes</h1></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Personagem e guia</h2>
+      <div class="fraco">Escolha o personagem salvo no Path of Building. O guia é opcional: aparece aqui se você montou um no planejador de build do jogo.</div>
+      <form id="form-setup" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <select id="setup-arquivo" aria-label="Personagem"></select>
+        <select id="setup-guia" aria-label="Guia"></select>
+        <button class="acao" type="submit">Salvar</button>
+      </form>
+      <div class="fraco" id="setup-estado" style="margin-top:8px"></div></div>
+    <div class="cartao troca" style="margin-bottom:16px"><div><h2>Aviso sonoro</h2><div class="fraco">Toca um som de descoberta quando um vigia acha um anúncio bom novo (com o app aberto).</div></div>
+      <button class="acao leve" id="som"></button></div>
+    <div class="cartao troca"><div><h2>Análise com IA</h2><div class="fraco">Desligada, o app mostra só personagem, itens e preços, sem mandar nada para a IA.</div></div>
+      <button class="acao leve" id="ia"></button></div>
+    <div class="cartao troca" style="margin-top:16px"><div><h2>Conta do Claude</h2><div class="fraco" id="login-estado">Verificando...</div></div>
+      <button class="acao leve" id="login">Entrar na conta</button></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let pobSalvo = 0, iaLigada = true, capturaLigada = false, somLigado = true, assinatura = "";
+
+function el(tag, classe, texto){
+  const e = document.createElement(tag);
+  if(classe) e.className = classe;
+  if(texto !== undefined) e.textContent = texto;
+  return e;
+}
+function encher(alvo, filhos){ $(alvo).replaceChildren(...filhos); }
+async function pedir(url, corpo){
+  const r = await fetch(url, corpo ? {method:"POST", headers:{"X-Conselheiro":"1"}, body:JSON.stringify(corpo)} : {});
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.erro || "falhou");
+  return d;
+}
+function abrir(aba){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("ativo", b.dataset.aba === aba));
+  document.querySelectorAll(".aba").forEach(s => s.classList.toggle("ativa", s.id === aba));
+  $("main").scrollTop = 0;
+  if(aba === "ajustes" && window.verLogin) verLogin();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => abrir(b.dataset.aba));
+
+const n = v => Math.round(v).toLocaleString("pt-BR");
+const cor = {Fogo:"var(--fogo)", Gelo:"var(--gelo)", Raio:"var(--raio)"};
+
+// lugar no arquivo -> [nome na tela, coluna, linha] no desenho do inventário
+const LUGARES = {
+  "Weapon 1":["Arma","1 / span 2","1 / span 4"], "Helmet":["Elmo","4 / span 2","1 / span 2"],
+  "Weapon 2":["Mão secundária","7 / span 2","1 / span 4"], "Body Armour":["Peitoral","4 / span 2","3 / span 3"],
+  "Amulet":["Amuleto","6","3"], "Ring 1":["Anel","3","4"], "Ring 2":["Anel","6","4"],
+  "Gloves":["Luvas","1 / span 2","5 / span 2"], "Belt":["Cinto","4 / span 2","6"], "Boots":["Botas","7 / span 2","5 / span 2"]};
+const CINTURA = [["Flask 1","Frasco de vida"],["Charm 1","Berloque"],["Charm 2","Berloque"],["Charm 3","Berloque"],["Flask 2","Frasco de mana"]];
+let lugarAberto = "Weapon 1";
+
+function desenharEquipamento(b){
+  const itens = Object.fromEntries(b.equipado.map(i => [i.lugar, i]));
+  const mostrar = (lugar, rotulo) => {
+    const item = itens[lugar], caixa = $("#detalhe");
+    if(!item) return;
+    lugarAberto = lugar;
+    document.querySelectorAll(".slot").forEach(s => s.classList.toggle("ativo", s.dataset.lugar === lugar));
+    caixa.className = "detalhe r-" + item.raridade;
+    caixa.replaceChildren(el("strong", "", item.nome),
+      el("div", "fraco", [item.base !== item.nome ? item.base : "", rotulo].filter(Boolean).join(" · ")),
+      ...item.mods.slice(item.base !== item.nome ? 2 : 1).map(m => el("div", "mod" + (PISTAS.some(p => p.test(m)) ? " bom" : ""), m)));
+  };
+  const slot = (lugar, rotulo) => {
+    const item = itens[lugar], s = el("button", "slot" + (item ? " r-" + item.raridade : " vazia"));
+    s.type = "button"; s.dataset.lugar = lugar;
+    s.title = item ? `${rotulo}: ${item.nome}` : rotulo + " (vazio)";
+    s.setAttribute("aria-label", s.title);
+    if(!item) s.append(el("span", "", rotulo));
+    else if(item.imagem){
+      const img = el("img"); img.src = item.imagem; img.alt = item.nome; img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.replaceWith(el("span", "", item.base));
+      s.append(img);
+    } else s.append(el("span", "", item.base));
+    s.onclick = () => mostrar(lugar, rotulo);
+    return s;
+  };
+  encher("#inventario", Object.entries(LUGARES).map(([lugar, [rotulo, coluna, linha]]) => {
+    const s = slot(lugar, rotulo); s.style.gridColumn = coluna; s.style.gridRow = linha; return s; }));
+  encher("#cintura", CINTURA.map(([lugar, rotulo]) => {
+    const s = slot(lugar, rotulo); if(lugar.startsWith("Flask")) s.classList.add("frasco"); return s; }));
+  const arte = $("#arte");
+  arte.hidden = !b.arte; arte.alt = "Arte da classe " + b.classe; arte.referrerPolicy = "no-referrer";
+  arte.onerror = () => arte.hidden = true;
+  if(b.arte && arte.getAttribute("src") !== b.arte) arte.src = b.arte;
+  const aberto = itens[lugarAberto] ? lugarAberto : b.equipado[0]?.lugar;
+  if(aberto) mostrar(aberto, (LUGARES[aberto] || [CINTURA.find(c => c[0] === aberto)?.[1] || aberto])[0]);
+  else $("#detalhe").textContent = "Nenhum item equipado no arquivo.";
+}
+
+function botaoAtualizarPob(){
+  const b = el("button", "acao leve", "Atualizar personagem");
+  b.onclick = async () => {
+    b.disabled = true;
+    try{ await pedir("/api/abrir_pob", {}); b.textContent = "Aberto! Passos abaixo"; }catch(e){ b.textContent = e.message; return; }
+    const passos = el("div", "fraco", "No Path of Building: aba Import/Export Build → confira o personagem → Passive Tree and Jewels → Items and Skills → Ctrl+S. Se pedir login, é você quem faz. Quando salvar, este app atualiza sozinho.");
+    b.after(passos);
+  };
+  return b;
+}
+
+async function carregarBoneco(estagio){
+  let b;
+  try{ b = await pedir("/api/boneco" + (estagio ? "?estagio=" + encodeURIComponent(estagio) : "")); }
+  catch(e){ $("#nome").textContent = "Escolha o seu personagem"; $("#info").textContent = e.message; abrir("ajustes"); return; }
+  $("#nome").textContent = b.nome;
+  const horas = b.horas < 1 ? "há menos de 1 hora" : `há ${n(b.horas)} h`;
+  $("#info").textContent = `${b.classe} · nível ${b.nivel}${b.ato ? " · ato " + b.ato : ""} · atualizado ${horas}`;
+  const velho = $("#aviso-velho");
+  velho.hidden = b.horas < 3;
+  velho.textContent = `Os dados do personagem foram salvos no Path of Building há ${n(b.horas)} h. Se você subiu de nível ou trocou equipamento desde então, importe de novo. Sem isso, os cálculos usam dados antigos. Use o botão Atualizar personagem.`;
+  if(!$("#slot-pob").childElementCount) $("#slot-pob").append(botaoAtualizarPob());
+  const aviso = $("#aviso-equipei");
+  aviso.hidden = !b.equipei?.length;
+  if(!aviso.hidden){
+    aviso.replaceChildren(`Você marcou como equipado: ${b.equipei.map(l => NOMES_LUGAR[l] || l).join(", ")}. Os números abaixo são uma estimativa até você importar o personagem de novo no Path of Building. `);
+    const voltar = el("button", "acao leve", "Voltar ao que o Path of Building salvou");
+    voltar.onclick = async () => { await pedir("/api/equipei", {desfazer: true}); carregarBoneco(); };
+    aviso.append(voltar);
+  }
+  encher("#numeros", [["Vida", b.vida], ["Escudo de energia", b.escudo], ["Mana", b.mana],
+    ["Espírito livre", b.espirito_livre], ["Caos", b.caos, "%"]].map(([rotulo, v, s]) => {
+      const c = el("div", "numero"); c.append(el("b", "", n(v) + (s || "")), el("span", "", rotulo)); return c; }));
+  encher("#resistencias", b.resistencias.map(r => {
+    const caixa = el("div", "res"), linha = el("div", "linha"), barra = el("div", "barra"), i = el("i");
+    linha.append(el("span", "", r.nome), el("strong", "", `${n(r.agora)}% de 75%`));
+    i.style.width = Math.max(0, Math.min(100, r.agora)) + "%"; i.style.background = cor[r.nome];
+    barra.append(i, el("u")); caixa.append(linha, barra); return caixa; }));
+  $("#nota-res").textContent = b.ajuste ? `Estimativa para o ato ${b.ato}. Confira na ficha do personagem (tecla C).` : "";
+  encher("#prioridades", b.prioridades.length ? b.prioridades.map(p => {
+    const linha = el("div", "prio"), txt = el("div");
+    txt.append(el("strong", "", p.titulo), el("div", "fraco", p.texto));
+    linha.append(el("span", "selo " + p.grau), txt); return linha; }) : [el("div", "fraco", "Nada urgente.")]);
+
+  const atual = b.comparacao[0];
+  encher("#estagio", b.estagios.map(nome => { const o = el("option", "", nome); o.selected = atual && nome === atual.estagio; return o; }));
+  $("#info-estagio").textContent = atual ? "Guia: " + atual.estagio : "";
+  const chips = (lista, classe) => lista.map(s => el("span", "chip " + classe, s));
+  encher("#faltas", atual && atual.faltas.length ? atual.faltas.map(f => {
+    const li = el("li"); li.append(el("strong", "", f.skill + (f.nao_tem ? " — não encontrada" : "")), el("br"), ...chips(f.suportes, "falta")); return li; })
+    : [el("li", "fraco", b.estagios.length ? "Nada faltando." : "Sem guia escolhido. Escolha um em Ajustes para comparar.")]);
+  encher("#equipadas", b.gemas.map(g => {
+    const li = el("li"); li.append(el("strong", "", g.nome), el("span", "fraco", "  nível " + g.nivel), el("br"), ...chips(g.suportes, "")); return li; }));
+  desenharEquipamento(b);
+}
+$("#estagio").onchange = e => carregarBoneco(e.target.value);
+
+// pistas sem IA: destaca o que costuma importar
+const PISTAS = [/resist[eê]ncia|resistance/i, /n[ií]vel de todas|level of all/i, /esp[ií]rito|spirit/i,
+  /vida m[aá]xima|maximum life/i, /escudo de energia|energy shield/i, /velocidade de movimento|movement speed/i, /lacaio|minion/i];
+
+function cartaoItem(c){
+  const caixa = el("div", "cartao item"), cabeca = el("div", "cabeca"), titulo = el("div");
+  titulo.append(el("strong", "", c.imagem ? "Print da tela" : c.titulo), el("div", "fraco", c.minutos < 1 ? "agora" : `há ${n(c.minutos)} min`));
+  const botoes = el("div", "botoes");
+  cabeca.append(titulo, botoes);
+  const resposta = el("div", "resposta"); resposta.hidden = true;
+  if(iaLigada){
+    const botao = el("button", "acao", "Fico com esse?");
+    botao.onclick = () => perguntar("Fico com esse, destruo, vendo no NPC ou vendo no mercado? Compare com meu personagem e a build.", c.arquivo, botao, resposta);
+    botoes.append(botao);
+  }
+  const decisoes = el("div", "decisoes");
+  decisoes.append(el("span", "fraco", "O que fiz: "));
+  [["fiquei","Fiquei"],["destrui","Destruí"],["npc","Vendi NPC"],["mercado","Vendi mercado"]].forEach(([chave, nome]) => {
+    const b = el("button", "acao leve pequeno", nome);
+    b.onclick = async () => { await pedir("/api/apagar", {arquivo: c.arquivo, decisao: chave}); assinatura = ""; atualizarEstado(); carregarHistorico(); };
+    decisoes.append(b);
+  });
+  const comparacao = el("div"), valor = el("div", "resposta"); valor.hidden = true;
+  if(c.raro){
+    const quanto = el("button", "acao leve", "Quanto vale?");
+    quanto.onclick = async () => {
+      quanto.disabled = true; valor.hidden = false; valor.textContent = "Procurando anúncios parecidos… (uns 10 segundos)";
+      try{
+        const r = await (await fetch("/api/preco_raro?n=" + encodeURIComponent(c.arquivo))).json();
+        valor.textContent = "";
+        if(r.erro) valor.textContent = "Não deu certo: " + r.erro;
+        else if(r.aviso && !r.mediana) valor.textContent = r.aviso;
+        else{
+          valor.append(el("strong", "veredito", `Perto de ${r.mediana} exalted (de ${r.minimo} a ${r.maximo})`),
+            el("div", "", `Mais baratos parecidos: ${r.baratos.join(", ")}. Confiança ${r.confianca}: ${r.total >= 10000 ? "mais de 10.000" : n(r.total)} anúncios parecidos no site.`),
+            el("div", "fraco", "É o preço pedido pelos anúncios mais baratos parecidos, não uma venda garantida."));
+          const a = el("a", "", "Abrir no site de troca"); a.href = r.link; a.target = "_blank"; valor.append(a);
+        }
+      }catch(e){ valor.textContent = "Não deu certo: " + e.message; }
+      quanto.disabled = false;
+    };
+    botoes.prepend(quanto);
+  }
+  if(!c.imagem){
+    const vestir = el("button", "acao leve", "E se eu vestir?");
+    vestir.onclick = () => comparar({captura: c.arquivo}, vestir, comparacao);
+    botoes.prepend(vestir);
+  }
+  caixa.append(cabeca);
+  if(c.portugues) caixa.append(el("div", "alerta", "Item copiado em português: mude o jogo para inglês e copie de novo."));
+  if(c.imagem){ const img = el("img"); img.src = "/api/imagem?n=" + encodeURIComponent(c.arquivo); img.alt = "Print do jogo"; caixa.append(img); }
+  else c.linhas.forEach(l => caixa.append(el("div", "mod" + (PISTAS.some(p => p.test(l)) ? " bom" : ""), l)));
+  caixa.append(comparacao, valor, resposta, decisoes);
+  return caixa;
+}
+
+const NUMEROS = [["dano","Dano somado"],["vida","Vida"],["escudo","Escudo de energia"],["mana","Mana"],["fogo","Resist. a fogo","%"],
+  ["gelo","Resist. a gelo","%"],["raio","Resist. a raio","%"],["caos","Resist. a caos","%"],["espirito","Espírito livre"],["armadura","Armadura"],["evasao","Evasão"]];
+const NOMES_LUGAR = {"Weapon 1":"arma","Weapon 2":"mão secundária","Helmet":"elmo","Body Armour":"peitoral","Gloves":"luvas",
+  "Boots":"botas","Amulet":"amuleto","Belt":"cinto","Ring 1":"anel 1","Ring 2":"anel 2"};
+
+function mostrarTroca(r, t, corpo){
+  const bloco = el("div", "troca-item"), tabela = el("table", "tabela");
+  bloco.append(el("strong", "", `No lugar de ${t.sai ? t.sai.split(",")[0] : "nada"} (${NOMES_LUGAR[t.lugar]})`));
+  NUMEROS.forEach(([chave, rotulo, s]) => {
+    const antes = Math.round(r.antes[chave]), depois = Math.round(t.depois[chave]), d = depois - antes;
+    if(!d) return;
+    const tr = el("tr");
+    tr.append(el("td", "", rotulo), el("td", "fraco", `${n(antes)}${s || ""} → ${n(depois)}${s || ""}`),
+      el("td", d > 0 ? "sobe" : "desce", (d > 0 ? "▲ +" : "▼ ") + n(d)));
+    tabela.append(tr);
+  });
+  bloco.append(tabela.rows.length ? tabela : el("div", "fraco", "Não muda nada do que eu calculo."));
+  const equipei = el("button", "acao leve", "Equipei este");
+  equipei.title = "Marque depois de vestir no jogo: o app atualiza o seu personagem na tela";
+  equipei.onclick = async () => {
+    equipei.disabled = true; equipei.textContent = "Atualizando…";
+    try{
+      const x = await pedir("/api/equipei", {...corpo, lugar: t.lugar});
+      equipei.textContent = x.aviso || "Pronto! Veja em Meu personagem";
+      if(!x.aviso){ carregarBoneco(); }
+    }catch(e){ equipei.textContent = "Não deu certo: " + e.message; }
+  };
+  bloco.append(equipei);
+  [["faltaStr","força"],["faltaDex","destreza"],["faltaInt","inteligência"]].forEach(([chave, nome]) => {
+    if(t.depois[chave] > 0) bloco.append(el("div", "desce", `Vão faltar ${n(t.depois[chave])} de ${nome}.`)); });
+  return bloco;
+}
+
+async function comparar(corpo, botao, saida){
+  botao.disabled = true; saida.replaceChildren(el("div", "fraco", "Calculando… leva alguns segundos."));
+  try{
+    const r = await pedir("/api/comparar", corpo);
+    if(r.aviso) saida.replaceChildren(el("div", "alerta", r.aviso));
+    else{
+      const partes = r.trocas.map(t => mostrarTroca(r, t, corpo));
+      if(r.nivel > r.nivel_boneco) partes.unshift(el("div", "alerta", `Só dá para usar no nível ${r.nivel}. Você está no ${r.nivel_boneco}.`));
+      if(r.ignoradas?.length) partes.push(el("div", "alerta", "Ficaram de fora da conta: " + r.ignoradas.join(" · ")));
+      partes.push(el("div", "fraco", `Estimativa do Path of Building, com o personagem salvo há ${r.horas < 1 ? "menos de 1" : n(r.horas)} h.` +
+        (r.ato ? ` Resistências no ato ${r.ato}.` : "") + " O item novo entra só com as runas que já tem."));
+      saida.replaceChildren(...partes);
+    }
+  }catch(e){ saida.replaceChildren(el("div", "erro", "Não deu certo: " + e.message)); }
+  botao.disabled = false;
+}
+$("#form-comparar").onsubmit = e => {
+  e.preventDefault();
+  const texto = $("#colado").value.trim(), botao = e.target.querySelector("button");
+  if(texto && !botao.disabled) comparar({texto}, botao, $("#colado-resultado"));
+};
+
+const LUGARES_MERCADO = [["Ring 1","Anel"],["Ring 2","Anel (2º)"],["Amulet","Amuleto"],["Belt","Cinto"],["Helmet","Elmo"],
+  ["Body Armour","Peitoral"],["Gloves","Luvas"],["Boots","Botas"],["Weapon 1","Cetro (arma)"],["Weapon 2","Foco (mão secundária)"]];
+["#lugar-mercado", "#lugar-vigia"].forEach(alvo =>
+  encher(alvo, LUGARES_MERCADO.map(([v, t]) => { const o = el("option", "", t); o.value = v; return o; })));
+const nomeLugar = v => (LUGARES_MERCADO.find(l => l[0] === v) || [0, v])[1];
+let desejosProntos = false, vigiasComAchado = false;
+const atualizarAviso = () => $("#aviso-mercado").hidden = !(desejosProntos || vigiasComAchado);
+
+function cartaoAnuncio(x, r){
+  const caixa = el("div", "achado"), topo = el("div", "cabeca"), nome = el("div");
+  nome.append(el("strong", "", (x.novo ? "✨ NOVO · " : "") + x.nome), el("div", "preco", x.preco + (x.exaltados ? ` (≈ ${n(x.exaltados)} exalted)` : "")));
+  const botao = el("button", "acao leve", "Copiar mensagem");
+  botao.onclick = async () => { try{ await navigator.clipboard.writeText(x.mensagem); botao.textContent = "Copiada! Cole no chat do jogo"; }catch(e){ botao.textContent = "Não consegui copiar"; } };
+  const comprar = el("button", "acao", "Quero comprar"), guia = el("div", "resposta"); guia.hidden = true;
+  comprar.onclick = () => {
+    guia.hidden = !guia.hidden;
+    if(guia.childElementCount) return;
+    const moeda = el("div", "moeda-levar");
+    if(x.moeda_imagem){ const img = el("img"); img.src = x.moeda_imagem; img.alt = x.moeda; img.style.cssText = "width:44px;height:44px;vertical-align:middle;margin-right:8px"; moeda.append(img); }
+    moeda.append(el("strong", "", `Leve ${x.valor ?? "?"} ${x.moeda} no INVENTÁRIO`), el("span", "fraco", " (não no baú: a janela de troca só aceita o que está na mochila)"));
+    guia.append(el("strong", "veredito", "Como comprar"), moeda,
+      el("div", "", `1. Deixe as moedas acima na mochila e fique com a mochila livre para o item.`),
+      el("div", "", `2. Abra o site de troca (link abaixo). Este item é o nº ${x.posicao} da lista, que está ordenada do mais barato.${x.online ? "" : " O vendedor está OFFLINE agora: escolha outro."}`),
+      el("div", "", `3. Clique em "Direct Whisper" nele (o login no site é seu). Aceite o convite para o grupo e vá ao esconderijo dele.`),
+      el("div", "", `4. Quando ele abrir a troca, CONFIRA o item e o preço na janela antes de aceitar.`));
+    const link = el("a", "", "Abrir o site de troca"); link.href = x.link || r.link || "#"; link.target = "_blank"; link.rel = "noreferrer"; guia.append(link);
+    const copiar = el("button", "acao leve", "Copiar mensagem ao vendedor");
+    copiar.onclick = async () => { try{ await navigator.clipboard.writeText(x.mensagem); copiar.textContent = "Copiada!"; }catch(e){ copiar.textContent = "Não consegui copiar"; } };
+    guia.append(el("div", "", ""), copiar);
+  };
+  topo.append(nome, comprar, botao); caixa.append(topo, guia);
+  x.mods.forEach(m => caixa.append(el("div", "mod" + (PISTAS.some(p => p.test(m)) ? " bom" : ""), m)));
+  const ganhos = NUMEROS.map(([chave, rotulo, s]) => [rotulo, Math.round(x.depois[chave] - x.antes[chave]), s]).filter(g => g[1]);
+  const linha = el("div", "fraco");
+  linha.append(`No lugar de ${x.sai ? x.sai.split(",")[0] : "nada"}: `);
+  ganhos.forEach(([rotulo, d, s]) => linha.append(el("span", d > 0 ? "sobe" : "desce", `${rotulo} ${d > 0 ? "+" : ""}${n(d)}${s || ""}  `)));
+  if(!ganhos.length) linha.append("não muda nada do que eu calculo");
+  caixa.append(linha);
+  if(x.nivel > 0 && x.nivel > r.nivel_boneco) caixa.append(el("div", "desce", `Exige nível ${x.nivel}.`));
+  if(x.ignoradas.length) caixa.append(el("div", "fraco", "Ficou de fora da conta: " + x.ignoradas.join(" · ")));
+  if(!x.online) caixa.append(el("div", "fraco", "Vendedor offline agora."));
+  return caixa;
+}
+
+$("#form-mercado").onsubmit = async e => {
+  e.preventDefault();
+  const botao = e.target.querySelector("button"), saida = $("#resultado-mercado");
+  botao.disabled = true; saida.replaceChildren(el("div", "fraco", "Procurando e calculando… leva cerca de 30 segundos."));
+  try{
+    const r = await pedir("/api/mercado", {lugar: $("#lugar-mercado").value});
+    const partes = [el("div", "fraco", `${n(r.total)} anúncios no total; mostro os melhores entre os 20 mais baratos. Ordem: o que mais melhora o seu personagem.`)];
+    if(!r.achados.length) partes.push(el("div", "vazio", "Nada encontrado agora."));
+    r.achados.forEach(x => partes.push(cartaoAnuncio(x, {nivel_boneco: parseInt($("#info").textContent.match(/nível (\d+)/)?.[1] || 0), link: r.link})));
+    const a = el("a", "fraco", "Abrir esta busca no site de troca"); a.href = r.link; a.target = "_blank"; a.rel = "noreferrer";
+    partes.push(a); saida.replaceChildren(...partes);
+  }catch(x){ saida.replaceChildren(el("div", "erro", "Não deu certo: " + x.message)); }
+  botao.disabled = false;
+};
+
+async function carregarDesejos(){
+  let d;
+  try{ d = await pedir("/api/desejos"); }catch(e){ return; }
+  desejosProntos = d.itens.some(i => i.pronto); atualizarAviso();
+  encher("#desejos", d.itens.length ? d.itens.map(i => {
+    const li = el("li", "troca"), txt = el("div"), tirar = el("button", "acao leve", "Tirar");
+    txt.append(el("strong", "", i.nome), el("div", i.pronto ? "sobe" : "fraco",
+      i.atual === null ? "Sem preço no poe.ninja (nome certo, em inglês?)"
+        : `Agora ${n(i.atual)} exalted · você paga até ${n(i.alvo)}` + (i.pronto ? " — dá para comprar!" : "")
+          + (i.tendencia == null ? "" : ` · ${i.tendencia > 0 ? "▲" : "▼"} ${n(Math.abs(i.tendencia))}% na semana`)));
+    tirar.onclick = async () => { await pedir("/api/desejos", {nome: i.nome, remover: true}); carregarDesejos(); };
+    li.append(txt, tirar); return li; }) : [el("li", "fraco", "Nada na lista ainda.")]);
+}
+$("#form-desejo").onsubmit = async e => {
+  e.preventDefault();
+  const nome = $("#desejo-nome").value.trim(), alvo = $("#desejo-alvo").value;
+  if(!nome || alvo === "") return;
+  await pedir("/api/desejos", {nome, alvo}); $("#desejo-nome").value = ""; $("#desejo-alvo").value = "";
+  carregarDesejos();
+};
+setInterval(carregarDesejos, 600000);
+
+async function carregarOportunidades(){
+  let d;
+  try{ d = await pedir("/api/oportunidades"); }catch(e){ return encher("#oportunidades", [el("div", "fraco", "Não consegui ler o poe.ninja agora.")]); }
+  const linha = (i, aviso) => { const li = el("li", "troca"), txt = el("div");
+    txt.append(el("strong", "", i.nome), el("div", aviso ? "desce" : "fraco",
+      `${n(i.preco)} exalted · ▲ ${n(i.tendencia)}% na semana · movimento ${n(i.liquidez)}${i.troca ? "" : " anúncios"}${aviso ? " — já subiu demais" : ""}`));
+    li.append(txt);
+    const mais = el("button", "acao leve", "Vigiar preço");
+    mais.onclick = async () => { await pedir("/api/desejos", {nome: i.nome, alvo: Math.max(1, Math.round(i.preco * 0.9))}); carregarDesejos(); mais.textContent = "Na lista de desejos"; mais.disabled = true; };
+    li.append(mais); return li; };
+  const lista = itens => { const ul = el("ul", "lista"); ul.append(...itens); return ul; };
+  const partes = [];
+  if(d.conferidos.length){
+    const certos = d.conferidos.reduce((s, c) => s + c.subiram, 0), total = d.conferidos.reduce((s, c) => s + c.total, 0);
+    partes.push(el("div", "alerta", `Palpites de dias anteriores: ${certos} de ${total} subiram desde então. ` +
+      d.conferidos.map(c => `${c.data}: ${c.media > 0 ? "+" : ""}${n(c.media)}% em média`).join(" · ")));
+  } else partes.push(el("div", "alerta", "Hoje é o primeiro palpite guardado. Amanhã eu mostro se acertou."));
+  partes.push(el("h2", "", "Subindo, ainda sem exagero"), lista(d.subindo.map(i => linha(i, false))));
+  if(d.esticados.length) partes.push(el("h2", "", "Subiram demais: cuidado"), lista(d.esticados.map(i => linha(i, true))));
+  encher("#oportunidades", partes);
+}
+$("#oportunidades").parentElement.querySelector("h2").onclick = carregarOportunidades;
+
+async function carregarVigias(){
+  let d;
+  try{ d = await pedir("/api/vigias"); }catch(e){ return; }
+  vigiasComAchado = d.vigias.some(v => v.achados.length); atualizarAviso();
+  const nivel = parseInt($("#info").textContent.match(/nível (\d+)/)?.[1] || 0);
+  encher("#vigias", d.vigias.length ? d.vigias.map(v => {
+    const bloco = el("div", "achado"), topo = el("div", "cabeca"), txt = el("div"), tirar = el("button", "acao leve", "Tirar");
+    txt.append(el("strong", "", `${nomeLugar(v.lugar)} · até ${n(v.maximo)} exalted`),
+      el("div", "fraco", v.minutos === null || v.minutos === undefined ? "Conferindo pela primeira vez…"
+        : v.erro ? "Não consegui conferir: " + v.erro
+        : (v.achados.length ? `${v.achados.length} anúncio(s) bons` : "Nada bom dentro do preço") + ` · conferido há ${n(v.minutos)} min`));
+    tirar.onclick = async () => { await pedir("/api/vigias", {lugar: v.lugar, remover: true}); carregarVigias(); };
+    topo.append(txt, tirar); bloco.append(topo);
+    (v.achados || []).forEach(x => bloco.append(cartaoAnuncio(x, {nivel_boneco: nivel, link: v.link})));
+    return bloco; }) : [el("div", "fraco", "Nenhum vigia ainda.")]);
+}
+$("#form-vigia").onsubmit = async e => {
+  e.preventDefault();
+  const maximo = $("#vigia-max").value;
+  if(maximo === "") return;
+  await pedir("/api/vigias", {lugar: $("#lugar-vigia").value, maximo}); $("#vigia-max").value = "";
+  carregarVigias();
+};
+setInterval(carregarVigias, 60000);
+
+async function perguntar(texto, captura, botao, saida){
+  botao.disabled = true; saida.hidden = false; saida.textContent = "Pensando…";
+  try{
+    const resp = (await pedir("/api/perguntar", {texto, captura})).resposta;
+    const i = resp.indexOf("\n"), veredito = i > 0 && /^[A-ZÀ-Ú \.!:\-]{4,40}$/.test(resp.slice(0, i).trim());
+    saida.textContent = "";
+    if(veredito){ saida.append(el("strong", "veredito", resp.slice(0, i).trim()), el("div", "", resp.slice(i + 1).trim())); }
+    else saida.textContent = resp;
+  }
+  catch(e){ saida.textContent = "Não deu certo: " + e.message; }
+  botao.disabled = false;
+}
+
+async function atualizarEstado(){
+  let d;
+  try{ d = await pedir("/api/estado"); }catch(e){ return; }
+  iaLigada = d.ia; capturaLigada = d.captura;
+  if(pobSalvo && d.pob_salvo && d.pob_salvo !== pobSalvo){
+    carregarBoneco();
+    const t = $("#toast-pob"); t.hidden = false; setTimeout(() => t.hidden = true, 15000);
+  }
+  if(d.pob_salvo) pobSalvo = d.pob_salvo;
+  $("#ponto").classList.toggle("on", d.captura);
+  $("#estado-captura").textContent = d.captura ? "Captura ligada" : "Captura desligada";
+  $("#ligar").textContent = d.captura ? "Desligar captura" : "Ligar captura";
+  somLigado = d.som;
+  $("#som").textContent = d.som ? "Ligado · desligar" : "Desligado · ligar";
+  $("#ia").textContent = d.ia ? "Ligada · desligar" : "Desligada · ligar";
+  document.querySelector('nav [data-aba="perguntar"]').hidden = !d.ia;
+  const nova = JSON.stringify([d.ia, d.capturas.map(c => c.arquivo)]);
+  if(nova !== assinatura){  // só redesenha quando chega item novo, para não apagar respostas
+    assinatura = nova;
+    encher("#itens", d.capturas.length ? d.capturas.map(cartaoItem)
+      : [el("div", "cartao vazio", "Nada por aqui ainda. Ligue a captura e copie um item no jogo.")]);
+  }
+}
+$("#ligar").onclick = async e => {
+  e.target.disabled = true;
+  try{ await pedir("/api/captura", {ligar: !capturaLigada}); }catch(x){}
+  e.target.disabled = false; atualizarEstado();
+};
+async function carregarSetup(){
+  let d;
+  try{ d = await pedir("/api/setup"); }catch(e){ return; }
+  encher("#setup-arquivo", d.arquivos.length ? d.arquivos.map(a => { const o = el("option", "", a.replace(/\.xml$/, "")); o.value = a; o.selected = a === d.arquivo; return o; })
+    : [el("option", "", "Nenhum personagem salvo no Path of Building")]);
+  encher("#setup-guia", [Object.assign(el("option", "", "Sem guia"), {value: ""}),
+    ...d.guias.map(g => { const o = el("option", "", g); o.value = g; o.selected = g === d.guia; return o; })]);
+  $("#setup-estado").textContent = [
+    d.pob_instalado ? "Path of Building: encontrado." : "Path of Building (PoE2): NÃO encontrado. Instale para comparar itens.",
+    d.arquivos.length ? "" : "Abra o Path of Building, importe o personagem da conta e salve (Ctrl+S).",
+    d.log ? "Jogo: encontrado (o ato é lido sozinho)." : "Jogo: não achei o log, então o ato não aparece."].filter(Boolean).join(" ");
+}
+$("#form-setup").onsubmit = async e => {
+  e.preventDefault();
+  if(!$("#setup-arquivo").value) return;
+  try{ await pedir("/api/setup", {arquivo: $("#setup-arquivo").value, guia: $("#setup-guia").value}); }
+  catch(x){ $("#setup-estado").textContent = x.message; return; }
+  abrir("boneco"); carregarBoneco(); carregarDesejos(); carregarVigias();
+};
+$("#som").onclick = async () => { await pedir("/api/config", {som: !somLigado}); atualizarEstado(); };
+const NOMES_DECISAO = {fiquei: "Fiquei", destrui: "Destruí", npc: "Vendi NPC", mercado: "Vendi mercado"};
+async function carregarHistorico(){
+  try{ const r = await (await fetch("/api/historico")).json();
+    encher("#historico", r.itens.length ? r.itens.map(h => el("div", "", `${h.quando} · ${h.item} → ${NOMES_DECISAO[h.decisao] || h.decisao}`))
+      : [el("div", "", "Ainda nada. Use os botões \"O que fiz\" nos itens.")]);
+  }catch(x){}
+}
+carregarHistorico();
+async function conferirVersao(){
+  try{
+    const v = await (await fetch("/api/versao")).json();
+    const caixa = $("#aviso-versao");
+    if(!v.tem_nova){ caixa.hidden = true; return; }
+    caixa.hidden = false;
+    caixa.replaceChildren(`Tem uma versão nova do Conselheiro (${v.nova}; a sua é ${v.atual}). `);
+    const b = el("button", "acao", "Atualizar agora");
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = "Baixando e instalando…";
+      try{
+        await pedir("/api/atualizar", {});
+        caixa.textContent = "Atualizado! O app está reiniciando e esta janela recarrega sozinha em alguns segundos.";
+        setTimeout(() => location.reload(), 9000);
+      }catch(e){ b.disabled = false; b.textContent = "Atualizar agora"; caixa.append(el("div", "desce", "Não deu certo: " + e.message)); }
+    };
+    caixa.append(b);
+    if(v.notas) caixa.append(el("div", "fraco", v.notas));
+  }catch(e){}
+}
+conferirVersao(); setInterval(conferirVersao, 3600000);
+async function verLogin(){
+  try{ const r = await (await fetch("/api/login")).json();
+    $("#login-estado").textContent = r.logado ? "Conectada: a análise com IA pode responder." : "Não conectada. A IA só responde depois de entrar.";
+    $("#login").textContent = r.logado ? "Entrar de novo" : "Entrar na conta";
+  }catch(x){ $("#login-estado").textContent = "Não consegui verificar."; }
+}
+$("#login").onclick = async () => {
+  await pedir("/api/login", {});
+  $("#login-estado").textContent = "Abri uma janela e o navegador: entre na sua conta lá. Depois volte e clique em Verificar.";
+  $("#login").textContent = "Verificar"; $("#login").onclick = verLogin;
+};
+$("#apagar-todos").onclick = async () => {
+  if(!confirm("Apagar todos os itens e prints desta lista? Não dá para desfazer.")) return;
+  await pedir("/api/apagar", {todas: true}); assinatura = ""; atualizarEstado();
+};
+$("#ia").onclick = async () => { await pedir("/api/config", {ia: !iaLigada}); atualizarEstado(); };
+
+$("#form-preco").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#q").value.trim(); if(!q) return;
+  encher("#resultado", [el("div", "fraco", "Buscando…")]);
+  try{
+    const d = await pedir("/api/preco?q=" + encodeURIComponent(q)), lista = d.achados[q];
+    if(!lista.length) return encher("#resultado", [el("div", "cartao vazio", "Não encontrado. Item raro ou mágico não tem preço aqui.")]);
+    const ul = el("ul", "lista cartao");
+    lista.forEach(x => { const li = el("li");
+      const preco = x.divinos >= 1 ? `${x.divinos.toFixed(2)} divine` : `${x.exaltados.toFixed(x.exaltados < 10 ? 2 : 0)} exalted`;
+      li.append(el("strong", "", x.nome + " — " + preco), el("div", "fraco", x.detalhe.replace(/^ /, ""))); ul.append(li); });
+    encher("#resultado", [el("div", "fraco", `Liga ${d.liga} · 1 divine = ${n(d.cambio)} exalted`), ul]);
+  }catch(x){ encher("#resultado", [el("div", "erro", "Não deu certo: " + x.message)]); }
+};
+
+$("#form-ia").onsubmit = e => {
+  e.preventDefault();
+  const texto = $("#texto").value.trim(), botao = e.target.querySelector("button");
+  if(!texto || botao.disabled) return;
+  const saida = el("div", "resposta");
+  $("#conversa").append(el("div", "eu", texto), saida);
+  $("#texto").value = "";
+  perguntar(texto, null, botao, saida);
+};
+$("#texto").onkeydown = e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("#form-ia").requestSubmit(); } };
+
+carregarSetup(); atualizarEstado().then(() => carregarBoneco()).then(carregarDesejos).then(carregarVigias).then(carregarOportunidades);
+setInterval(atualizarEstado, 4000);
+</script>
+</body>
+</html>

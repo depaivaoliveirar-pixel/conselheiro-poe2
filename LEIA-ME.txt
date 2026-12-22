@@ -1,0 +1,26 @@
+Conselheiro de Path of Exile 2 - versao de testes (21/12/2026)
+
+PRIMEIRA VEZ
+1. Extraia o zip "conselheiro-poe2-AAAA-MM-DD.zip" numa pasta (ex.: Documentos).
+2. Abra o GUIA-DO-USUARIO.html e leia (2 minutos).
+3. Dois cliques em abrir.bat. Na primeira vez ele abre em Ajustes: escolha o seu personagem do Path of Building e salve.
+4. Se travar, cole o texto de PROMPT-PARA-A-IA.txt na sua IA (Claude, ChatGPT...) e ela te guia.
+
+JA TENHO A VERSAO ANTIGA (atualizar)
+1. Feche o programa (feche a janela do Edge; se o app continuar, reinicie o PC ou encerre o "pythonw" no Gerenciador de Tarefas).
+2. Use o zip "conselheiro-poe2-atualizacao-AAAA-MM-DD.zip" e extraia POR CIMA da pasta antiga, aceitando substituir.
+   Esse zip NAO mexe nas suas listas (desejos, vigias) nem no seu personagem.
+   (O zip "conselheiro-poe2-AAAA-MM-DD.zip" e so para quem esta instalando pela primeira vez: ele zera as listas.)
+3. Abra o abrir.bat de novo.
+
+NOVIDADES DESTA VERSAO
+- "Quanto vale?" nos itens raros (preco pelos anuncios parecidos no site de troca).
+- "Fico com esse?" responde FICAR, DESTRUIR, VENDER NO NPC ou VENDER NO MERCADO (precisa de conta Claude; Ajustes > Conta do Claude > Entrar).
+- "O que fiz": Fiquei / Destrui / Vendi NPC / Vendi mercado. O item sai da lista e fica no historico. Tem "Apagar todos".
+- "Quero comprar" nos anuncios do Mercado: foto da moeda a levar no inventario, passo a passo e mensagem ao vendedor.
+- "Equipei este" (depois de "E se eu vestir?"): o app atualiza seu personagem na tela como estimativa, ate voce importar de novo no Path of Building.
+- Aviso amarelo quando os dados do personagem estao velhos (3 h ou mais). Ao salvar de novo no Path of Building, o app atualiza sozinho: NAO precisa reiniciar.
+- Corrigido: itens com nomes de base novos (ex.: Scholar's Raiment) agora sao lidos.
+
+DEPOIS DE USAR UNS DIAS: responda o formulario (link no fim do GUIA-DO-USUARIO.html):
+https://docs.google.com/forms/d/e/1FAIpQLSe3-fLmT9l7kj92rHPj1Cq9Zrks_MiKiFlqLbuLnoejUlGXhg/viewform

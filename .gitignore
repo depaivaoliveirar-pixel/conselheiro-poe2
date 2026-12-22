@@ -1,0 +1,8 @@
+__pycache__/
+*.log
+cache/
+capturas/
+config.json
+historico.json
+equipado.json
+builds/

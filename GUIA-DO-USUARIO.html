@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conselheiro de Path of Exile 2 — Guia do usuário</title>
+<style>
+  body{font:16px/1.6 "Segoe UI",system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 18px;color:#222;background:#fbfaf7}
+  h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin-bottom:4px}
+  h2{font-family:Georgia,serif;font-weight:400;font-size:22px;margin-top:36px;border-bottom:2px solid #d2a857;padding-bottom:4px}
+  h3{font-size:16px;margin:22px 0 2px}
+  .sub{color:#666;margin-top:0}
+  .caixa{background:#f3ead8;border-left:4px solid #d2a857;padding:10px 16px;border-radius:6px;margin:16px 0}
+  .nao{background:#f6e3df;border-left-color:#c0503c}
+  code{background:#eee;padding:1px 6px;border-radius:4px}
+  li{margin:3px 0}
+  .versao{color:#888;font-size:13px;margin-top:40px}
+</style>
+</head>
+<body>
+<h1>Conselheiro de Path of Exile 2</h1>
+<p class="sub">Guia do usuário · versão de testes</p>
+
+<h2>O que é</h2>
+<p>Um programa para o seu PC que fica ao lado do jogo e responde às perguntas de sempre:
+<strong>“esse item que caiu serve para mim?”</strong>, <strong>“o que falta no meu personagem?”</strong> e
+<strong>“o que vale comprar, e por quanto?”</strong>.</p>
+<p>Ele lê o seu personagem pelo <em>Path of Building</em>, compara itens com os cálculos do próprio Path of Building
+e acompanha preços no poe.ninja e no site de troca. Tudo roda no seu computador.</p>
+
+<h2>Objetivos</h2>
+<ol>
+  <li><strong>Decidir sobre cada item que cai:</strong> usar, guardar ou vender, com números (vida, resistências, dano).</li>
+  <li><strong>Mostrar o que falta</strong> no personagem em relação ao guia de build que você segue.</li>
+  <li><strong>Achar o que comprar</strong> no mercado: o que mais melhora o seu personagem pelo menor preço.</li>
+  <li><strong>Acompanhar preços</strong> e te avisar quando algo que você quer entra no seu orçamento.</li>
+</ol>
+
+<h2>O que você precisa</h2>
+<ul>
+  <li>Windows com <strong>Python 3</strong> instalado (python.org; marque “Add to PATH” na instalação).</li>
+  <li><strong>Path of Building Community (PoE2)</strong> instalado, com o seu personagem importado da conta (aba <em>Import/Export Build</em>).</li>
+  <li>Navegador Microsoft Edge (já vem no Windows).</li>
+  <li>Para comparar itens: o jogo precisa estar <strong>em inglês</strong>. O Path of Building só entende itens em inglês.</li>
+  <li>Opcional: uma conta Claude, para a aba <em>Perguntar</em> e a pergunta por voz. Sem ela, o resto funciona igual.</li>
+</ul>
+
+<h2>Como abrir</h2>
+<p>Dê dois cliques em <code>abrir.bat</code>. Abre uma janela com o programa. Para fechar, feche a janela.</p>
+
+<h2>As telas</h2>
+
+<h3>Meu personagem</h3>
+<p>Seu equipamento como no inventário do jogo, com a imagem de cada item e o retrato da classe. Clique num item para ver os atributos.
+Abaixo: vida, escudo, mana, espírito e resistências (com a estimativa para o ato em que você está) e
+<em>“o que resolver primeiro”</em>, em ordem de urgência.</p>
+
+<h3>Gemas</h3>
+<p>Quais gemas de suporte faltam em relação ao guia da sua build e o que você tem equipado.</p>
+
+<h3>O que caiu</h3>
+<p>No jogo: mouse em cima do item e <strong>Ctrl+C</strong>. O programa guarda o texto (um bipe confirma). Aqui aparece o item com
+o botão <strong>“E se eu vestir?”</strong>: mostra, para cada lugar onde o item entraria, o que sobe e o que cai
+(dano, vida, escudo, resistências, espírito). Também dá para colar o texto de um item do site de troca.
+Antes de usar, clique em <strong>Ligar captura</strong> (ou dê dois cliques em <code>ligar.bat</code>).
+<strong>F9</strong> guarda um print da tela do jogo.</p>
+<ul>
+  <li><strong>Quanto vale?</strong> (itens raros): procura no site de troca anúncios parecidos e mostra o preço dos mais baratos, com a confiança.
+  É o preço pedido, não uma venda garantida.</li>
+  <li><strong>Fico com esse?</strong> (precisa de IA): responde FICAR, DESTRUIR, VENDER NO NPC ou VENDER NO MERCADO, com o motivo.</li>
+  <li><strong>Equipei este:</strong> aparece depois de “E se eu vestir?”. Marque quando vestir o item no jogo: o app atualiza o seu personagem na tela (equipamento, vida, resistências) como estimativa, sem mexer no Path of Building. Quando você importar o personagem de novo no Path of Building, vale o que ele salvar. Tem o botão “Voltar ao que o Path of Building salvou”.</li>
+  <li><strong>Atualizar personagem</strong> (em Meu personagem): abre o Path of Building e mostra os passos da importação. Os cliques e o login são seus.</li>
+  <li><strong>O que fiz:</strong> clique em Fiquei, Destruí, Vendi NPC ou Vendi mercado quando decidir. O item sai da lista e fica no
+  histórico, para a lista não ficar longa. Tem também “Apagar todos”.</li>
+</ul>
+
+<h3>Mercado</h3>
+<ul>
+  <li><strong>Procurar para o meu equipamento:</strong> escolha o lugar (anel, botas…). O app busca no site de troca os anúncios mais baratos
+  com o que o seu personagem precisa, calcula o ganho de cada um e ordena. Em cada anúncio, <strong>Quero comprar</strong> mostra o passo a passo e a moeda que você precisa levar no inventário (não no baú), com o link do site de troca e a mensagem ao vendedor. O app não compra nada: o clique em “Direct Whisper” e a troca são com você.</li>
+  <li><strong>Vigias de equipamento:</strong> a mesma busca, repetida sozinha a cada 15 minutos com o app aberto, dentro do preço que você escolher.
+  Quando acha algo bom e novo, toca um som e marca “NOVO”.</li>
+  <li><strong>Lista de desejos:</strong> moedas, runas, essências e itens únicos, com o preço máximo que você paga. Mostra o preço de agora e a tendência da semana.</li>
+  <li><strong>Oportunidades (teste):</strong> itens com preço subindo e movimento no mercado. O app guarda o palpite de cada dia e confere depois se acertou.</li>
+</ul>
+<p>As listas de desejos e vigias são separadas por build.</p>
+
+<h3>Preços</h3>
+<p>Consulta rápida de preço no poe.ninja (moedas, runas, essências, gemas e únicos). Escreva o nome em inglês.</p>
+
+<h3>Perguntar <span style="font-size:13px;color:#888">(precisa de IA)</span></h3>
+<p>Pergunte em português, como “o que eu compro primeiro?”. A IA conhece o seu personagem e a build. No jogo, segure <strong>F10</strong> para perguntar por voz.</p>
+
+<h3>Ajustes</h3>
+<p>Liga e desliga o aviso sonoro e a análise com IA. Em <strong>Conta do Claude</strong>, o botão “Entrar na conta” abre o login (precisa de uma conta Claude e do Claude Code instalado; sem isso, o resto do app funciona igual).</p>
+
+<h2>O que o programa NÃO faz</h2>
+<div class="caixa nao">
+  <ul>
+    <li>Não aperta teclas nem clica no jogo por você, e não lê a memória do jogo. Isso é proibido pela GGG.</li>
+    <li>Não compra nada. Quem fala com o vendedor e fecha a compra é você.</li>
+    <li>Não usa a senha nem o login da sua conta.</li>
+  </ul>
+</div>
+
+<h2>Privacidade</h2>
+<p>O programa roda só no seu PC. Para funcionar ele consulta: o <strong>poe.ninja</strong> (preços), o <strong>site de troca da GGG</strong>
+(anúncios, sem login) e a <strong>wiki do jogo</strong> (imagens dos itens). Nada do seu personagem é enviado para uma IA, a não ser que
+você use a aba <em>Perguntar</em> ou a pergunta por voz.</p>
+
+<h2>Limites desta versão</h2>
+<ul>
+  <li>Os números são <strong>estimativas</strong> do Path of Building. O dano somado conta várias habilidades juntas, e algumas (como maldições) não entram.</li>
+  <li>Se o aviso amarelo disser que os dados do personagem estão velhos, abra o Path of Building e importe de novo (Import/Export Build, depois Ctrl+S). <strong>Não precisa reiniciar o app</strong>: ele percebe que o arquivo mudou e atualiza os números sozinho.</li>
+  <li>Item com efeito que o Path of Building não conhece aparece avisado como “ficou de fora da conta”.</li>
+  <li>Na primeira vez o app abre em <strong>Ajustes</strong> para você escolher o personagem salvo no Path of Building. O guia é opcional.</li>
+  <li>A pergunta por voz só funciona se você montar o reconhecimento de voz à parte; sem ele, o resto funciona igual.</li>
+  <li>A comparação leva alguns segundos. A busca de mercado leva cerca de 30 segundos.</li>
+  <li>“Oportunidades” é um teste: ainda não sabemos se os palpites acertam.</li>
+</ul>
+
+<h2>Queremos a sua opinião</h2>
+<p>Depois de usar por alguns dias, responda ao formulário (5 minutos): <a href="https://docs.google.com/forms/d/e/1FAIpQLSe3-fLmT9l7kj92rHPj1Cq9Zrks_MiKiFlqLbuLnoejUlGXhg/viewform">abrir o formulário</a>. As perguntas são estas:</p>
+<ol>
+  <li>Qual tela você mais usou? Qual nunca abriu?</li>
+  <li>O que você esperava ver e não encontrou?</li>
+  <li>Alguma resposta pareceu errada ou confusa? Qual?</li>
+  <li>A abertura e a configuração foram fáceis? Onde travou?</li>
+  <li>Os avisos de compra (vigias e lista de desejos) ajudaram ou atrapalharam?</li>
+  <li>Que pergunta você gostaria de fazer ao programa e ele não responde?</li>
+</ol>
+
+<p class="versao">Versão de testes · não é um produto oficial da Grinding Gear Games. Path of Exile é marca da GGG.</p>
+</body>
+</html>
