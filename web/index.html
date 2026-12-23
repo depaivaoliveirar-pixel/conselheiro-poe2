@@ -18,20 +18,28 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:radial-gradient(1100px 480px at 75% -12%,#1b1810 0,transparent 62%),var(--fundo);font-variant-numeric:tabular-nums;
-  color:var(--texto);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:220px 1fr;overflow:hidden}
-nav{border-right:1px solid var(--borda);padding:22px 14px;display:flex;flex-direction:column;gap:4px;background:#0d0d10;position:relative}
-.marca{font-family:var(--titulo);font-size:21px;color:var(--ouro);letter-spacing:.04em;padding:0 10px}
-.sub{font-size:12px;color:var(--fraco);padding:0 10px 18px}
-nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:var(--fraco);border:1px solid transparent;position:relative;z-index:1;transition:color var(--rapido)}
+  color:var(--texto);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:64px 1fr;overflow:hidden}
+nav{border-right:1px solid var(--borda);padding:18px 10px;display:flex;flex-direction:column;gap:4px;background:#0d0d10;position:fixed;left:0;top:0;bottom:0;width:64px;z-index:20;overflow:hidden;white-space:nowrap;transition:width 160ms ease-out,box-shadow 160ms ease-out}
+nav:hover,nav:focus-within{width:224px;box-shadow:10px 0 36px #000b}
+main{grid-column:2}
+nav button svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rot{opacity:0;transition:opacity 120ms ease-out}
+nav:hover .rot,nav:focus-within .rot{opacity:1}
+.marca{font-family:var(--titulo);font-size:21px;color:var(--ouro);letter-spacing:.04em;padding:0 13px;line-height:28px}
+.sub{font-size:12px;color:var(--fraco);padding:0 13px 18px;opacity:0;transition:opacity 120ms}
+nav:hover .sub{opacity:1}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:8px;color:var(--fraco);border:1px solid transparent;position:relative;z-index:1;transition:color var(--rapido)}
 nav button:hover{color:var(--texto)}
 nav button.ativo{color:var(--texto)}
-.pilula{position:absolute;top:0;left:0;z-index:0;border-radius:8px;background:var(--painel2);border:1px solid var(--borda);box-shadow:inset 2px 0 0 var(--ouro);pointer-events:none;opacity:0}
-.pilula.pronta{opacity:1;transition:transform 170ms ease-out,width 170ms ease-out,height 170ms ease-out}
-.rodape{margin-top:auto;font-size:12px;color:var(--fraco);padding:0 10px;display:flex;align-items:center;gap:8px}
+.pilula{position:absolute;top:0;left:10px;right:10px;z-index:0;border-radius:8px;background:var(--painel2);border:1px solid var(--borda);box-shadow:inset 2px 0 0 var(--ouro);pointer-events:none;opacity:0}
+.pilula.pronta{opacity:1;transition:transform 170ms ease-out,height 170ms ease-out}
+.rodape{margin-top:auto;font-size:12px;color:var(--fraco);padding:0 13px;display:flex;align-items:center;gap:10px;height:28px}
 .ponto{width:8px;height:8px;border-radius:50%;background:var(--ruim);flex:none}
 .ponto.on{background:var(--bom);box-shadow:0 0 8px var(--bom)}
 main{overflow:auto;padding:28px 34px 40px}
-.aba{display:none;max-width:980px;margin:0 auto}
+.selo-versao{position:fixed;right:14px;bottom:10px;font-size:11px;color:var(--fraco);background:#0d0d10cc;border:1px solid var(--borda);border-radius:20px;padding:2px 10px;cursor:pointer;z-index:10}
+.selo-versao.nova{color:var(--ouro);border-color:var(--ouro-fraco)}
+.aba{display:none;max-width:1180px;margin:0 auto}
 .aba.ativa{display:block;animation:entra 150ms ease-out}
 @keyframes entra{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.aba.ativa{animation:none}.pilula.pronta{transition:none}*{scroll-behavior:auto}}
@@ -41,11 +49,103 @@ h2{font-family:var(--titulo);font-weight:400;font-size:17px;color:var(--ouro);ma
 .topo{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .fraco{color:var(--fraco);font-size:13px}
 .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
-.cartao{background:linear-gradient(180deg,#131318,var(--painel));transition:border-color var(--rapido);border:1px solid var(--borda);border-radius:12px;padding:18px 20px}
-.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
-.numero{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:12px 16px}
-.numero b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.02em}
+.cartao{position:relative;background:linear-gradient(180deg,#131318,var(--painel));transition:border-color var(--rapido);border:1px solid var(--borda);border-radius:12px;padding:18px 20px}
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.ficha{display:grid;grid-template-columns:270px minmax(0,1fr) 330px;gap:16px;margin-bottom:16px;align-items:stretch}
+.ficha .coluna>.cartao{flex:1}
+.res-grade{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;margin-top:6px}
+.ficha .coluna{display:flex;flex-direction:column;gap:16px}
+@media(max-width:1180px){.ficha{grid-template-columns:1fr}}
+.linha-ficha{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-top:1px solid var(--borda)}
+.linha-ficha:first-of-type{border-top:0}
+.linha-ficha b{font-family:var(--mono);font-size:17px;font-weight:500}
+.linha-ficha.bom b{color:var(--bom)}.linha-ficha.medio b{color:var(--medio)}.linha-ficha.ruim b{color:var(--ruim)}
+.grupo-ficha{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ouro-fraco);margin:14px 0 2px}
+.grupo-ficha:first-child{margin-top:0}
+.ident{display:flex;align-items:flex-start;gap:16px;flex:1;min-width:0}
+.emblema{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 10px #e0684b44)}
+.banner{position:relative;margin:-28px -34px 18px;padding:26px 34px 24px;background:linear-gradient(180deg,#0a0a0c00 40%,var(--fundo)),linear-gradient(90deg,#0a0a0ccc,#0a0a0c55 60%,#0a0a0c99),var(--img-topo) center 30%/cover no-repeat;min-height:170px;display:flex;align-items:flex-end}
+/* visual das outras abas: faixa com imagem no topo e cartões com moldura dourada */
+.aba:not(#boneco)>.topo{position:relative;margin:-28px -34px 22px;padding:30px 34px 22px;min-height:112px;align-items:flex-end;border-bottom:1px solid var(--ouro-fraco);
+  background:linear-gradient(180deg,#0a0a0c00 30%,var(--fundo)),linear-gradient(90deg,#0a0a0cdd,#0a0a0c66 60%,#0a0a0caa),var(--img-topo) center 35%/cover no-repeat}
+.aba:not(#boneco)>.topo h1{text-shadow:0 2px 14px #000}
+.aba:not(#boneco) .cartao{border-radius:10px;box-shadow:0 0 0 3px #0a0a0c,0 0 0 4px #c5a05922}
+.aba:not(#boneco) .cartao h2{font-family:var(--sans,inherit);text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:700;color:var(--ouro);padding-bottom:9px;margin:0 0 12px;border-bottom:1px solid var(--ouro-fraco)}
+.aba:not(#boneco) .cartao.troca h2{border-bottom:0;padding-bottom:0;margin-bottom:4px}
+.aba:not(#boneco) .cartao h2 .fraco{text-transform:none;letter-spacing:0;font-weight:400}
+.banner .topo{width:100%;margin:0;align-items:flex-end}
+.banner h1{text-shadow:0 2px 14px #000}
+.mesa{border:1px solid var(--ouro-fraco);border-radius:10px;padding:12px 16px 16px;margin-bottom:16px;background:linear-gradient(180deg,#1b1610,#100e0b);box-shadow:0 0 0 3px #0a0a0c,0 0 0 4px #c5a05933}
+.cartao.moldura{border-radius:10px;padding:0 0 18px;overflow:hidden;box-shadow:0 0 0 3px #0a0a0c,0 0 0 4px #c5a05922}
+.cartao.moldura>h2,.cartao.moldura>.cab{font-family:var(--sans,inherit);text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:700;color:var(--texto);background:linear-gradient(180deg,#1d1d24,#16161c);border-bottom:1px solid var(--ouro-fraco);padding:12px 18px 10px;margin:0 0 14px}
+.cartao.moldura>h2 small,.cab small{display:block;text-transform:none;letter-spacing:0;font-weight:400;color:var(--fraco);font-size:12px;margin-top:1px}
+.cartao.moldura>*:not(h2):not(.cab){margin-left:18px;margin-right:18px}
+.anel{display:flex;align-items:center;gap:16px;padding:6px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--borda)}
+.anel-c{width:92px;height:92px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,#111115 74%,transparent 76%),conic-gradient(var(--ouro) calc(var(--p)*1%),#2a2a32 0);font-family:var(--mono)}
+.anel-c b{font-size:22px;font-weight:500}.anel-c span{font-size:10px;color:var(--fraco);font-family:inherit}
+.anel .fraco{font-size:12.5px;line-height:1.4}
+.mesa-itens span{flex-direction:row}
+.mesa-itens span em{display:block;font-style:normal;font-size:12px;opacity:.75}
+.mesa-t{text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:700;margin-bottom:10px}
+.mesa-itens{display:flex;gap:10px;flex-wrap:wrap}
+.mesa-itens span{display:inline-flex;align-items:center;gap:8px;border:1px solid #a5452b88;background:#a5452b22;color:#f0a090;border-radius:8px;padding:6px 12px;font-size:14px}
+.mesa-itens span svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mesa-itens span.medio{border-color:var(--ouro-fraco);background:#c5a05914;color:var(--ouro)}
+.attr{padding:7px 0;border-top:1px solid var(--borda)}
+.attr:first-of-type{border-top:0}
+.attr .topo-attr{display:flex;justify-content:space-between;align-items:baseline}
+.attr b{font-family:var(--mono);font-size:19px;font-weight:500}
+.attr .pill{font-family:var(--mono);font-size:12px;color:var(--ruim);border:1px solid var(--ruim);border-radius:20px;padding:0 8px;margin-left:8px}
+.barra-fina{height:5px;border-radius:4px;background:var(--campo);overflow:hidden;margin-top:6px}
+.barra-fina i{display:block;height:100%;border-radius:4px}
+.recurso{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--borda)}
+.recurso:first-of-type{border-top:0}
+.anelr{width:46px;height:46px;border-radius:50%;flex:none;position:relative;background:radial-gradient(closest-side,#111115 70%,transparent 73%),conic-gradient(var(--c) calc(var(--p)*1%),#23232a 0);filter:drop-shadow(0 0 6px var(--c))}
+.recomenda{border:1px solid var(--ouro-fraco);background:#c5a05914;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:13.5px}
+.recomenda b{display:block;color:var(--ouro);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.botoes-item{display:flex;gap:8px;margin-top:12px}.botoes-item button{flex:1}
+.slot.ativo::after{content:"";position:absolute;right:4px;bottom:4px;width:14px;height:14px;border:1.5px solid var(--ouro);border-radius:50%;background:radial-gradient(circle,var(--ouro) 0 2px,transparent 3px);pointer-events:none}
+.inventario .slot,.cintura .slot{position:relative}
+.vaso{width:46px;height:46px;flex:none;filter:drop-shadow(0 0 7px var(--c))}
+.vaso .onda{animation:onda 3.2s linear infinite}
+@keyframes onda{to{transform:translateX(32px)}}
+@media(prefers-reduced-motion:reduce){.vaso .onda{animation:none}}
+.recurso .orbe{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:inset -4px -4px 8px #0008,0 0 12px var(--c)}
+.recurso b{font-family:var(--mono);font-size:21px;font-weight:500;display:block;line-height:1.1}
+.recurso span{font-size:12px;color:var(--fraco)}
+.espirito{border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin-top:8px}
+.espirito.ruim{border-color:#a5452b;background:#a5452b1c}
+.espirito b{font-family:var(--mono);font-size:21px;font-weight:500;display:block}
+.espirito.ruim b{color:var(--ruim)}
+.res .nome-res{display:flex;align-items:center;gap:10px}
+.res .nome-res svg{width:30px;height:30px;flex:none;color:var(--c)}
+.res .nota{font-size:12px;margin-top:3px}
+.res .nota.alerta-t{color:var(--ruim)}.res .nota.max-t{color:var(--c)}
+.resumo-eq{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:14px;border-top:1px solid var(--ouro-fraco);padding-top:12px}
+.resumo-eq>div:first-child{padding-right:16px}
+.resumo-eq>div:last-child{padding-left:16px;border-left:1px solid var(--ouro-fraco)}
+.sep-res{margin-top:14px!important;padding-top:12px;border-top:1px solid var(--ouro-fraco)}
+.resumo-eq .fraco{font-size:13px;line-height:1.5}
+.resumo-eq .forte{color:var(--bom)}.resumo-eq .gargalo{color:var(--ruim)}
+.selo-corrompido{display:inline-block;border:1px solid #a5452b;color:#f0a090;background:#a5452b22;border-radius:6px;font-size:12px;padding:1px 8px;margin-top:8px}
+.inventario{position:relative}
+.inventario::before,.inventario::after{content:"";position:absolute;left:50%;top:46%;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+.inventario::before{width:300px;height:300px;border:1px solid #c5a05928;box-shadow:inset 0 0 50px #c5a0590d}
+.inventario::after{width:230px;height:230px;border:1px dashed #c5a05920}
+.inventario .slot{z-index:1}
+.passo{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--borda)}
+.passo:first-of-type{border-top:0;padding-top:0}
+.passo .num{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--ouro-fraco);color:var(--ouro);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px}
+.passo.alto .num{background:var(--queda);border-color:var(--queda);color:#fff}
+.passo .corpo{flex:1}
+.numero b{display:block;font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
+.numero.bom b{color:var(--bom)}.numero.medio b{color:var(--medio)}.numero.ruim b{color:var(--ruim)}
 .numero span{font-size:12px;color:var(--fraco)}
+.cartao::before,.numero::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity 150ms ease-out;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#c5a059aa,transparent 65%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.cartao:hover::before,.numero:hover::before{opacity:1}
+@media(prefers-reduced-motion:reduce){.cartao::before,.numero::before{transition:none}}
 .res{margin-bottom:14px}
 .res .linha{display:flex;justify-content:space-between;margin-bottom:5px}
 .barra{height:10px;background:var(--campo);border-radius:6px;position:relative;overflow:hidden}
@@ -92,11 +192,12 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .tabela td{padding:2px 18px 2px 0}
 .sobe{color:var(--bom);font-weight:600}.desce{color:var(--ruim);font-weight:600}
 .equipamento{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-bottom:16px}
-.inventario{--c:52px;display:grid;grid-template-columns:repeat(8,var(--c));grid-auto-rows:var(--c);gap:4px}
+.inventario{--c:46px;display:grid;grid-template-columns:repeat(10,var(--c));grid-template-rows:repeat(7,var(--c));gap:4px;justify-content:center;padding:10px;border-radius:10px;border:1px solid var(--ouro-fraco);
+  background:linear-gradient(90deg,#0a0a0ccc,#0a0a0c22 30%,#0a0a0c22 70%,#0a0a0ccc),linear-gradient(180deg,#0a0a0c66,#0a0a0c99),var(--cena,none) var(--cena-pos,50% 28%)/auto var(--cena-tam,150%) no-repeat,#08080a}
 .cintura{--c:52px;display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:12px}
 .slot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;
   border:1px solid var(--borda);border-radius:6px;background:var(--campo);font-size:11px;line-height:1.25;color:var(--fraco);text-align:center;min-width:0;min-height:0}
-.slot img{width:100%;height:100%;object-fit:contain;padding:2px}
+.slot img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
 .slot:hover,.slot.ativo{border-color:var(--ouro);box-shadow:0 0 10px #c5a05944}
 .slot:focus-visible{outline:2px solid var(--ouro-fraco);outline-offset:1px}
 .slot.vazia{cursor:default;border-style:dashed;box-shadow:none;border-color:var(--borda);opacity:.5}
@@ -105,7 +206,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .r-MAGIC{--rar:#8888ff}.r-RARE{--rar:#e8dc6a}.r-UNIQUE,.r-RELIC{--rar:#d9823b}
 .slot[class*=" r-"]{border-color:color-mix(in srgb,var(--rar) 45%,var(--borda))}
 .lado{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.arte{width:182px;max-width:100%;flex:none;align-self:center;margin-top:18px;border:1px solid var(--ouro-fraco);border-radius:10px}
+.arte{object-fit:contain;background:#08080a;padding:10px;width:120px;height:120px;max-width:100%;flex:none;align-self:center;margin-top:18px;border:1px solid var(--ouro-fraco);border-radius:10px}
 .detalhe{padding:14px 20px 18px}
 .arte:not([hidden]) + .detalhe{border-top:1px solid var(--borda);margin-top:16px}
 .detalhe strong{color:var(--rar,var(--texto));font-family:var(--titulo);font-size:18px;font-weight:400;display:block}
@@ -113,9 +214,14 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 @media(max-width:520px){.inventario,.cintura{--c:36px}}
 @media(max-width:760px){
   body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  nav{flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--borda)}
+  nav{position:static;width:auto;flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--borda)}
+  nav:hover{width:auto;box-shadow:none}
+  .rot{opacity:1}
+  nav button{padding:8px 10px;gap:8px}
+  nav button.ativo{background:var(--painel2);border-color:var(--borda)}
+  .pilula{display:none}
   .marca,.sub,.rodape{display:none}
-  main{padding:18px}
+  main{grid-column:1;padding:18px}
 }
   .veredito{display:block;font-size:1.15em;color:var(--ouro);margin-bottom:4px}
   .decisoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -126,35 +232,40 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 <body>
 <nav>
   <div class="pilula" id="pilula"></div>
-  <div class="marca">Conselheiro</div>
+  <div class="marca">C<span class="rot">onselheiro</span></div>
   <div class="sub">companheiro de Path of Exile 2</div>
-  <button data-aba="boneco" class="ativo">Meu personagem</button>
-  <button data-aba="comprar">O que comprar</button>
-  <button data-aba="passivas">Passivas</button>
-  <button data-aba="gemas">Gemas</button>
-  <button data-aba="drops">O que caiu</button>
-  <button data-aba="mercado">Mercado<span id="aviso-mercado" hidden> ●</span></button>
-  <button data-aba="precos">Preços</button>
-  <button data-aba="perguntar">Perguntar</button>
-  <button data-aba="ajustes">Ajustes</button>
-  <div class="rodape"><span class="ponto" id="ponto"></span><span id="estado-captura">Captura desligada</span></div>
+  <button data-aba="boneco" class="ativo" title="Meu personagem"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="rot">Meu personagem</span></button>
+  <button data-aba="comprar" title="O que comprar"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg><span class="rot">O que comprar</span></button>
+  <button data-aba="passivas" title="Passivas"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/></svg><span class="rot">Passivas</span></button>
+  <button data-aba="gemas" title="Gemas"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6"/></svg><span class="rot">Gemas</span></button>
+  <button data-aba="drops" title="O que caiu"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="rot">O que caiu</span></button>
+  <button data-aba="mercado" title="Mercado"><svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/><path d="M10 20v-6h4v6"/></svg><span class="rot">Mercado<span id="aviso-mercado" hidden> ●</span></span></button>
+  <button data-aba="precos" title="Preços"><svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg><span class="rot">Preços</span></button>
+  <button data-aba="perguntar" title="Perguntar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="rot">Perguntar</span></button>
+  <button data-aba="ajustes" title="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="rot">Ajustes</span></button>
+  <div class="rodape"><span class="ponto" id="ponto"></span><span class="rot" id="estado-captura">Captura desligada</span></div>
 </nav>
 <main>
+  <div class="selo-versao" id="selo-versao" title="Versão do app. Clique para ver em Ajustes">versão …</div>
   <div class="alerta" id="aviso-versao" hidden style="margin-bottom:12px"></div>
   <section class="aba ativa" id="boneco">
-    <div class="topo">
-      <div><h1 id="nome">Carregando…</h1><div class="fraco" id="info"></div><div id="slot-pob" style="margin:6px 0"></div><div class="alerta" id="aviso-equipei" hidden></div><div class="alerta" id="aviso-velho" hidden></div><div class="alerta" id="toast-pob" hidden>O Path of Building salvou o personagem: atualizei os números aqui. Não precisa reiniciar o app.</div></div>
+    <div class="banner"><div class="topo">
+      <div class="ident"><svg class="emblema" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#17120d" stroke="#c5a059" stroke-width="2"/><circle cx="32" cy="32" r="24" fill="none" stroke="#c5a05955"/><path d="M32 12c3 7 12 10 12 21 0 7-5 13-12 13s-12-6-12-13c0-5 3-8 5-11 1 4 3 5 4 5-1-6 0-10 3-15z" fill="#e0684b"/><path d="M32 28c2 4 6 6 6 11 0 4-3 7-6 7s-6-3-6-7c0-3 2-5 3-7 1 2 2 3 3 3z" fill="#f4c27a"/></svg>
+      <div><h1 id="nome">Carregando…</h1><div class="fraco" id="info"></div><div id="slot-pob" style="margin:6px 0"></div><div class="alerta" id="aviso-equipei" hidden></div><div class="alerta" id="aviso-velho" hidden></div><div class="alerta" id="toast-pob" hidden>O Path of Building salvou o personagem: atualizei os números aqui. Não precisa reiniciar o app.</div></div></div>
       <label class="fraco">Comparar com <select id="estagio"></select></label>
+    </div></div>
+    <div class="mesa" id="mesa" hidden><div class="mesa-t">⚠ Conselho da mesa <span class="fraco" style="text-transform:none;letter-spacing:0;font-weight:400">· alertas do personagem</span></div><div class="mesa-itens" id="mesa-itens"></div></div>
+    <div class="ficha">
+      <div class="cartao moldura"><h2>Diagnóstico e ficha<small>Visão geral do personagem</small></h2><div class="anel" id="anel"></div><div id="numeros"></div></div>
+      <div class="cartao moldura"><h2>Auditoria de equipamento<small>Peças equipadas e gargalos</small></h2><div class="inventario" id="inventario"></div><div class="cintura" id="cintura"></div>
+        <div class="resumo-eq"><div><div class="grupo-ficha">Pontos fortes</div><div id="fortes" class="fraco">…</div></div><div><div class="grupo-ficha">Gargalos</div><div id="gargalos" class="fraco">…</div></div></div>
+        <div class="grupo-ficha sep-res">Resistências</div><div id="resistencias" class="res-grade"></div><div class="fraco" id="nota-res"></div>
+        <div class="fraco" id="alinhado" style="margin-top:10px"></div></div>
+      <div class="coluna">
+                <div class="cartao lado moldura"><h2>Item selecionado<small>Clique numa peça para ver</small></h2><img class="arte" id="arte" alt="" hidden><div class="recomenda" id="recomenda" hidden></div><div class="detalhe" id="detalhe"></div><div class="botoes-item"><button class="acao leve" id="bt-mercado">Ver no mercado</button><button class="acao leve" id="bt-comprar">O que comprar</button></div></div>
+      </div>
     </div>
-    <div class="equipamento">
-      <div class="cartao"><h2>Equipamento</h2><div class="inventario" id="inventario"></div><div class="cintura" id="cintura"></div></div>
-      <div class="cartao lado"><img class="arte" id="arte" alt="" hidden><div class="detalhe" id="detalhe"></div></div>
-    </div>
-    <div class="numeros" id="numeros"></div>
-    <div class="grade">
-      <div class="cartao"><h2>Resistências</h2><div id="resistencias"></div><div class="fraco" id="nota-res"></div></div>
-      <div class="cartao"><h2>O que resolver primeiro</h2><div id="prioridades"></div></div>
-    </div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Próximos passos, por prioridade</h2><div id="prioridades"></div></div>
   </section>
 
   <section class="aba" id="passivas">
@@ -177,9 +288,15 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
     <div class="topo"><div><h1>O que comprar agora</h1><div class="fraco" id="comprar-info">O app compara o seu personagem com o que o guia pede e mostra o que mais ajuda. Atualiza sozinho quando você troca de item, sobe de nível ou importa no Path of Building.</div></div>
       <button class="acao leve" id="comprar-refazer">Refazer agora</button></div>
     <div class="cartao" style="margin-bottom:16px"><h2>Primeiro, o que falta</h2><div id="comprar-prioridades"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Meu orçamento</h2>
+      <div class="fraco">Quanto você pode gastar? O app escolhe, entre os anúncios de compra direta, a combinação que mais melhora o personagem dentro desse valor (um item por lugar).</div>
+      <form class="busca" id="form-orcamento"><input id="orc-valor" type="number" min="0" step="any" placeholder="Ex.: 50" style="max-width:150px">
+        <select id="orc-moeda" aria-label="Moeda"><option value="exalted">exalted</option><option value="divine">divine</option></select><button class="acao">Montar o melhor caminho</button></form>
+      <div id="orcamento-resultado"></div></div>
     <div class="cartao" style="margin-bottom:16px"><h2>Solução barata: runas</h2><div id="comprar-runas"><div class="fraco">Conferindo…</div></div></div>
     <div class="cartao" style="margin-bottom:16px"><h2>Itens que mais ajudam</h2><div class="fraco">Ordenados pelo ganho em relação ao preço. Clique em Quero comprar para ver o passo a passo.</div><div id="comprar-itens"></div></div>
-    <div class="cartao"><h2>Gemas que faltam para o guia</h2><div id="comprar-gemas"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Gemas que faltam para o guia</h2><div id="comprar-gemas"></div></div>
+    <div class="cartao"><h2>Encaixes de suporte</h2><div class="fraco">Cada gema de habilidade começa com poucos encaixes para suportes. Os orbes de joalheiro abrem o 3º (Lesser), o 4º (Greater) e o 5º (Perfect). O app só vê quantos suportes você encaixou, não quantos encaixes a gema tem: confira no jogo.</div><div id="comprar-encaixes"></div></div>
   </section>
 
   <section class="aba" id="gemas">
@@ -196,6 +313,9 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
     <div class="alerta">Para o app calcular um item, o jogo precisa estar <strong>em inglês</strong>.</div>
     <form class="busca" id="form-comparar"><textarea id="colado" rows="2" placeholder="Ou cole aqui o texto de um item (do jogo ou do site de troca)"></textarea><button class="acao">E se eu vestir?</button></form>
     <div id="colado-resultado"></div>
+    <div class="cartao" style="margin-top:16px"><h2>Guardados e combinações</h2>
+      <div class="fraco">Clique em "Guardar" nos itens que você quer lembrar. O app veste dois guardados ao mesmo tempo (dois anéis, anel + amuleto...) e mostra o que melhora de verdade.</div>
+      <div id="guardados-corpo"></div></div>
     <div style="margin-top:16px;text-align:right"><button class="acao leve" id="apagar-todos">Apagar todos os itens da lista</button></div>
     <div style="margin-top:8px"><button class="acao" id="triar">Triar todos de uma vez</button>
       <span class="fraco"> Veredito rápido de cada item da lista (sem IA), pelo ganho no personagem e pelo preço.</span></div>
@@ -246,6 +366,12 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
         <button class="acao" type="submit">Salvar</button>
       </form>
       <div class="fraco" id="setup-estado" style="margin-top:8px"></div></div>
+    <div class="cartao troca" style="margin-bottom:16px"><div><h2>Versão do app</h2><div class="fraco" id="versao-texto">Conferindo…</div></div>
+      <button class="acao leve" id="versao-conferir">Conferir agora</button></div>
+    <div class="cartao troca" style="margin-bottom:16px"><div><h2>Fundo do topo</h2><div class="fraco">Imagem atrás do nome do personagem.</div></div>
+      <select id="fundo-topo" aria-label="Fundo do topo"><option value="floresta">Floresta e dragão</option><option value="montanhas">Montanhas geladas</option><option value="caverna">Caverna das estátuas</option><option value="castelo">Castelo na tempestade</option><option value="nenhum">Sem imagem</option></select></div>
+    <div class="cartao troca" style="margin-bottom:16px"><div><h2>Estágio do guia</h2><div class="fraco">Vale para o app inteiro: Meu personagem, Gemas, O que comprar e Passivas. Ex.: Endgame com Life Reservation ou com Chaos Inoculation.</div></div>
+      <select id="estagio-ajustes" aria-label="Estágio do guia"></select></div>
     <div class="cartao troca" style="margin-bottom:16px"><div><h2>Aviso sonoro</h2><div class="fraco">Toca um som de descoberta quando um vigia acha um anúncio bom novo (com o app aberto).</div></div>
       <button class="acao leve" id="som"></button></div>
     <div class="cartao troca" style="margin-bottom:16px"><div><h2>Só compra direta</h2><div class="fraco">Mercado, vigias e "O que comprar" mostram só anúncios com compra instantânea (o vendedor não precisa responder). Desligado, aparecem também os que dependem de combinar com o vendedor.</div></div>
@@ -279,8 +405,8 @@ async function pedir(url, corpo){
 function moverPilula(){
   const b = document.querySelector("nav button.ativo"), p = $("#pilula");
   if(!b || !p || !b.offsetWidth) return;
-  p.style.width = b.offsetWidth + "px"; p.style.height = b.offsetHeight + "px";
-  p.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+  p.style.height = b.offsetHeight + "px";
+  p.style.transform = `translateY(${b.offsetTop}px)`;
   requestAnimationFrame(() => p.classList.add("pronta"));
 }
 window.addEventListener("resize", moverPilula);
@@ -292,6 +418,7 @@ function abrir(aba){
   if(aba === "ajustes" && window.verLogin) verLogin();
   if(aba === "comprar") carregarComprar();
   if(aba === "passivas") carregarPassivas();
+  if(aba === "drops") carregarGuardados();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => abrir(b.dataset.aba));
 
@@ -301,24 +428,74 @@ const cor = {Fogo:"var(--fogo)", Gelo:"var(--gelo)", Raio:"var(--raio)"};
 
 // lugar no arquivo -> [nome na tela, coluna, linha] no desenho do inventário
 const LUGARES = {
-  "Weapon 1":["Arma","1 / span 2","1 / span 4"], "Helmet":["Elmo","4 / span 2","1 / span 2"],
-  "Weapon 2":["Mão secundária","7 / span 2","1 / span 4"], "Body Armour":["Peitoral","4 / span 2","3 / span 3"],
-  "Amulet":["Amuleto","6","3"], "Ring 1":["Anel","3","4"], "Ring 2":["Anel","6","4"],
-  "Gloves":["Luvas","1 / span 2","5 / span 2"], "Belt":["Cinto","4 / span 2","6"], "Boots":["Botas","7 / span 2","5 / span 2"]};
+  "Weapon 1":["Arma","1 / span 2","1 / span 3"], "Weapon 2":["Mão secundária","9 / span 2","1 / span 3"],
+  "Gloves":["Luvas","1 / span 2","4 / span 2"], "Body Armour":["Peitoral","9 / span 2","4 / span 2"],
+  "Boots":["Botas","1 / span 2","6 / span 2"], "Belt":["Cinto","9 / span 2","6 / span 2"],
+  "Helmet":["Elmo","5 / span 2","1 / span 2"], "Amulet":["Amuleto","5 / span 2","4 / span 2"],
+  "Ring 1":["Anel","3","4 / span 2"], "Ring 2":["Anel","8","4 / span 2"]};
 const CINTURA = [["Flask 1","Frasco de vida"],["Charm 1","Berloque"],["Charm 2","Berloque"],["Charm 3","Berloque"],["Flask 2","Frasco de mana"]];
 let lugarAberto = "Weapon 1";
 
+function aplicarFundo(v){
+  const e = document.documentElement;
+  e.style.setProperty("--img-topo", v === "nenhum" ? "none" : `url(/fundos/${v}.jpg)`);
+  const s = $("#fundo-topo"); if(s) s.value = v;
+}
+aplicarFundo(localStorage.getItem("fundo-topo") || "castelo");
+$("#fundo-topo").onchange = e => { localStorage.setItem("fundo-topo", e.target.value); aplicarFundo(e.target.value); };
+
+let alvoPedido = "";
+async function carregarAlvo(){
+  const estagio = $("#estagio").value || "";
+  if(alvoPedido === estagio && document.querySelector(".recurso[data-alvo]")) return;
+  alvoPedido = estagio;
+  let a; try{ a = await (await fetch("/api/alvo?estagio=" + encodeURIComponent(estagio))).json(); }catch(e){ return; }
+  if(!a || a.erro) return;
+  const alvos = {"Vida": a.vida, "Escudo de energia": a.escudo, "Mana": a.mana};
+  document.querySelectorAll(".recurso[data-rec]").forEach(c => {
+    const alvo = alvos[c.dataset.rec], atual = +c.dataset.atual;
+    if(!alvo || alvo < 10) { c.querySelector("span").textContent = c.dataset.rec + " (o guia não usa)"; return; }
+    const p = Math.max(0, Math.min(1, atual / alvo));
+    c.dataset.alvo = alvo;
+    c.replaceChild(vaso(c.dataset.rec === "Escudo de energia" ? "escudo" : "globo", c.dataset.cor, p), c.firstChild);
+    c.querySelector("span").textContent = `${c.dataset.rec} · alvo do guia ${n(alvo)} (${Math.round(p * 100)}%)`;
+    c.title = `Estimativa feita com o Path of Building: o guia no estágio escolhido, nível ${a.nivel}. O número real depende de runas e rolagens.`;
+  });
+}
+
+let contVaso = 0;
+function vaso(forma, cor, p){
+  // vidro com líquido: 'globo' (vida e mana) ou 'escudo' (escudo de energia); p = quanto está cheio (0 a 1)
+  const id = "v" + (++contVaso), y = (4 + 36 * (1 - p)).toFixed(1);
+  const contorno = forma === "escudo" ? '<path d="M22 3 37 8.5V21c0 9-6.5 16-15 19.5C13.5 37 7 30 7 21V8.5z"/>' : '<circle cx="22" cy="22" r="18"/>';
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 44 44"); s.setAttribute("class", "vaso"); s.style.setProperty("--c", cor + "88");
+  s.innerHTML = `<defs><clipPath id="${id}c">${contorno}</clipPath>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}"/><stop offset="1" stop-color="${cor}" stop-opacity=".45"/></linearGradient></defs>
+    <g clip-path="url(#${id}c)"><rect width="44" height="44" fill="#0b0b0e"/>
+      <g class="onda"><path d="M-32 ${y} q8 -3 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V50 H-32z" fill="url(#${id}g)"/></g>
+      <ellipse cx="15" cy="13" rx="5.5" ry="3" fill="#fff" fill-opacity=".22" transform="rotate(-25 15 13)"/></g>
+    <g fill="none" stroke="#c5a059" stroke-width="1.6" stroke-linejoin="round">${contorno}</g>`;
+  return s;
+}
+
 function desenharEquipamento(b){
+  const rec = (b.prioridades || []).find(p => p.grau === "alto") || (b.prioridades || [])[0], caixaR = $("#recomenda");
+  caixaR.hidden = !rec; if(rec){ caixaR.replaceChildren(el("b", "", "Recomendação do sábio"), el("strong", "", rec.titulo), el("div", "fraco", rec.texto)); }
+  $("#bt-mercado").onclick = () => abrir("mercado"); $("#bt-comprar").onclick = () => abrir("comprar");
   const itens = Object.fromEntries(b.equipado.map(i => [i.lugar, i]));
   const mostrar = (lugar, rotulo) => {
     const item = itens[lugar], caixa = $("#detalhe");
     if(!item) return;
     lugarAberto = lugar;
+    const arte = $("#arte"); arte.referrerPolicy = "no-referrer"; arte.alt = item.nome; arte.hidden = !item.imagem; arte.onerror = () => arte.hidden = true; if(item.imagem) arte.src = item.imagem;
     document.querySelectorAll(".slot").forEach(s => s.classList.toggle("ativo", s.dataset.lugar === lugar));
     caixa.className = "detalhe r-" + item.raridade;
+    const ruido = /^(Prefix|Suffix|Crafted|Fractured|Desecrated|Corrupted|Mirrored|Unique ID|Catalyst)\b/;
     caixa.replaceChildren(el("strong", "", item.nome),
       el("div", "fraco", [item.base !== item.nome ? item.base : "", rotulo].filter(Boolean).join(" · ")),
-      ...item.mods.slice(item.base !== item.nome ? 2 : 1).map(m => el("div", "mod" + (PISTAS.some(p => p.test(m)) ? " bom" : ""), m)));
+      ...item.mods.slice(item.base !== item.nome ? 2 : 1).filter(m => !ruido.test(m)).map(m => el("div", "mod" + (PISTAS.some(p => p.test(m)) ? " bom" : ""), m)),
+      ...(item.corrompido ? [el("span", "selo-corrompido", "Corrompido")] : []));
   };
   const slot = (lugar, rotulo) => {
     const item = itens[lugar], s = el("button", "slot" + (item ? " r-" + item.raridade : " vazia"));
@@ -335,13 +512,17 @@ function desenharEquipamento(b){
     return s;
   };
   encher("#inventario", Object.entries(LUGARES).map(([lugar, [rotulo, coluna, linha]]) => {
-    const s = slot(lugar, rotulo); s.style.gridColumn = coluna; s.style.gridRow = linha; return s; }));
+    const s = slot(lugar, rotulo); s.style.gridColumn = coluna; s.style.gridRow = linha;
+    if(lugar === "Ring 1" || lugar === "Ring 2" || lugar === "Amulet"){ s.style.alignSelf = "center"; s.style.height = "var(--c)"; }
+    if(lugar === "Amulet"){ s.style.justifySelf = "center"; s.style.width = "var(--c)"; }
+    if(lugar === "Helmet"){ s.style.alignSelf = "start"; s.style.justifySelf = "center"; s.style.width = "calc(var(--c)*1.6)"; s.style.height = "calc(var(--c)*1.6)"; }
+    return s; }));
   encher("#cintura", CINTURA.map(([lugar, rotulo]) => {
     const s = slot(lugar, rotulo); if(lugar.startsWith("Flask")) s.classList.add("frasco"); return s; }));
-  const arte = $("#arte");
-  arte.hidden = !b.arte; arte.alt = "Arte da classe " + b.classe; arte.referrerPolicy = "no-referrer";
-  arte.onerror = () => arte.hidden = true;
-  if(b.arte && arte.getAttribute("src") !== b.arte) arte.src = b.arte;
+  $("#inventario").style.setProperty("--cena", b.cena ? `url(${b.cena})` : "none");
+  // enquadramento da arte: ajustado à mão para a Infernalista; as outras usam o padrão (centro, um pouco acima)
+  const ajuste = {Infernalist: ["48% 16%", "170%"]}[b.classe] || ["50% 28%", "150%"];
+  $("#inventario").style.setProperty("--cena-pos", ajuste[0]); $("#inventario").style.setProperty("--cena-tam", ajuste[1]);
   const aberto = itens[lugarAberto] ? lugarAberto : b.equipado[0]?.lugar;
   if(aberto) mostrar(aberto, (LUGARES[aberto] || [CINTURA.find(c => c[0] === aberto)?.[1] || aberto])[0]);
   else $("#detalhe").textContent = "Nenhum item equipado no arquivo.";
@@ -358,6 +539,40 @@ function botaoAtualizarPob(){
   return b;
 }
 
+async function montarPassos(b){
+  const alvo = $("#prioridades"), passos = [];
+  (b.prioridades || []).forEach(p => passos.push({grau: p.grau, titulo: p.titulo, texto: p.texto, aba: /resist/i.test(p.titulo) ? "comprar" : /gema|suporte/i.test(p.titulo) ? "gemas" : null}));
+  const pintar = () => {
+    passos.sort((x, y) => (y.grau === "alto") - (x.grau === "alto"));
+    encher("#prioridades", passos.length ? passos.map((p, i) => {
+      const linha = el("div", "passo" + (p.grau === "alto" ? " alto" : "")), corpo = el("div", "corpo");
+      corpo.append(el("strong", "", p.titulo), el("div", "fraco", p.texto));
+      if(p.aba){ const bt = el("button", "acao leve pequeno", p.rotulo || "Abrir"); bt.style.marginTop = "6px"; bt.onclick = () => abrir(p.aba); corpo.append(bt); }
+      linha.append(el("span", "num", String(i + 1)), corpo); return linha; }) : [el("div", "fraco", "Nada urgente agora.")]);
+  };
+  pintar();
+  const atual = b.comparacao && b.comparacao[0];
+  if(atual){
+    const fal = atual.faltas || [], novas = fal.filter(f => f.nao_tem).length, sup = fal.reduce((t, f) => t + f.suportes.length, 0);
+    if((novas || sup) && !passos.some(p => p.aba === "gemas")) passos.push({grau: "medio", titulo: "Gemas do guia", texto: `${novas ? novas + " habilidade(s) e " : ""}${sup} suporte(s) faltando para o guia (${atual.estagio}).`, aba: "gemas", rotulo: "Ver gemas"});
+  }
+  try{
+    const r = await pedir("/api/runas");
+    if(r.sugestoes && r.sugestoes.length){
+      const s = r.sugestoes[0];
+      passos.push({grau: "medio", titulo: "Fechar resistência com runa", texto: `${s.runa} no ${s.lugar} (${s.efeito}); custo total ≈ ${n(r.total)} exalted.`, aba: "comprar", rotulo: "Ver em O que comprar"});
+    }
+  }catch(e){}
+  try{
+    const p = await pedir("/api/passivas");
+    const c = p.comparacao && p.comparacao[0];
+    if(c && c.total){ const p = Math.round(c.tem / c.total * 100);
+      $("#alinhado").textContent = `Alinhado ao guia (passivas): ${n(c.tem)} de ${n(c.total)} (${p}%)`;
+      $("#anel").innerHTML = `<div class="anel-c" style="--p:${p}"><b>${p}%</b><span>do guia</span></div><div class="fraco">Passivas alinhadas ao guia escolhido: ${n(c.tem)} de ${n(c.total)} pontos.</div>`; }
+    if(c && (c.faltam_total || 0) > 0) passos.push({grau: "medio", titulo: "Passivas do guia", texto: `Faltam ${n(c.faltam_total)} passivas para o guia (${c.estagio}). Gastou pontos? Atualize o personagem primeiro.`, aba: "passivas", rotulo: "Ver árvore"});
+  }catch(e){}
+  pintar();
+}
 async function carregarBoneco(estagio){
   let b;
   try{ b = await pedir("/api/boneco" + (estagio ? "?estagio=" + encodeURIComponent(estagio) : "")); }
@@ -377,22 +592,72 @@ async function carregarBoneco(estagio){
     voltar.onclick = async () => { await pedir("/api/equipei", {desfazer: true}); carregarBoneco(); };
     aviso.append(voltar);
   }
-  encher("#numeros", [["Vida", b.vida], ["Escudo de energia", b.escudo], ["Mana", b.mana],
-    ["Espírito livre", b.espirito_livre], ["Caos", b.caos, "%"]].map(([rotulo, v, s]) => {
-      const c = el("div", "numero"); c.append(el("b", "", n(v) + (s || "")), el("span", "", rotulo)); return c; }));
-  encher("#resistencias", b.resistencias.map(r => {
-    const caixa = el("div", "res"), linha = el("div", "linha"), barra = el("div", "barra"), i = el("i");
-    linha.append(el("span", "", r.nome), el("strong", "", `${n(r.agora)}% de 75%`));
-    i.style.width = Math.max(0, Math.min(100, r.agora)) + "%"; i.style.background = cor[r.nome];
-    barra.append(i, el("u")); caixa.append(linha, barra); return caixa; }));
+  const faixa = (v, ok) => v < 0 ? "ruim" : v < ok ? "medio" : "bom";
+  const NOME_ATRIB = {Str: "Força", Dex: "Destreza", Int: "Inteligência"}, COR_ATRIB = {Str: "#d8604c", Dex: "#5fb06a", Int: "#7c8cf0"};
+  const grupos = [];
+  const titulo = t => grupos.push(el("div", "grupo-ficha", t));
+  const linha = (rotulo, valor, tom) => { const l = el("div", "linha-ficha" + (tom ? " " + tom : "")); l.append(el("span", "fraco", rotulo), el("b", "", valor)); grupos.push(l); };
+  titulo("Atributos");
+  b.atributos.forEach(a => {
+    const falta = a.precisa - a.tem, caixa = el("div", "attr"), topoA = el("div", "topo-attr"), v = el("span");
+    v.append(el("b", "", n(a.tem))); if(falta > 0) v.append(el("span", "pill", `+${n(falta)} faltam`));
+    topoA.append(el("span", "fraco", NOME_ATRIB[a.nome] || a.nome), v);
+    const barra = el("div", "barra-fina"), i2 = el("i");
+    i2.style.width = Math.min(100, a.tem / Math.max(a.precisa, a.tem, 1) * 100) + "%"; i2.style.background = COR_ATRIB[a.nome] || "var(--ouro)";
+    barra.append(i2); caixa.append(topoA, barra); grupos.push(caixa); });
+  titulo("Recursos");
+  [["Vida", b.vida, "#d8504a"], ["Escudo de energia", b.escudo, "#5fc7e8"], ["Mana", b.mana, "#4a78e0"]].forEach(([r, v, c]) => {
+    const caixa = el("div", "recurso"), orbe = vaso(r === "Escudo de energia" ? "escudo" : "globo", c, 1), t = el("div");
+    caixa.dataset.rec = r; caixa.dataset.atual = v; caixa.dataset.cor = c;
+    t.append(el("b", "", n(v)), el("span", "", r)); caixa.append(orbe, t); grupos.push(caixa); });
+  const usado = b.espirito - b.espirito_livre, pct = b.espirito ? Math.min(100, usado / b.espirito * 100) : 0, esp = el("div", "espirito" + (b.espirito_livre < 0 ? " ruim" : ""));
+  const eb = el("div", "barra-fina"), ei = el("i"); ei.style.width = pct + "%"; ei.style.background = b.espirito_livre < 0 ? "var(--ruim)" : "var(--ouro)"; eb.append(ei);
+  const anelE = el("div", "anelr"); anelE.style.setProperty("--c", b.espirito_livre < 0 ? "#d2554f" : "#c5a059"); anelE.style.setProperty("--p", pct);
+  const tE = el("div"); tE.append(el("span", "fraco", "Espírito livre"), el("b", "", `${n(b.espirito_livre)} de ${n(b.espirito)}`));
+  esp.style.cssText = "display:flex;align-items:center;gap:12px"; esp.append(anelE, tE); grupos.push(esp);
+  titulo("Defesas");
+  linha("Armadura", n(b.armadura || 0)); linha("Evasão", n(b.evasao || 0)); linha("Resist. a caos", n(b.caos) + "%", faixa(b.caos, 75));
+  linha("Velocidade de movimento", (b.movimento >= 0 ? "+" : "") + n(b.movimento || 0) + "%");
+  encher("#numeros", grupos);
+  carregarAlvo();
+  // faixa de alertas
+  const alertas = [], iconeAviso = '<svg viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>';
+  if(b.espirito_livre < 0) alertas.push([`Espírito em déficit: ${n(b.espirito_livre)} de ${n(b.espirito)}`, "", "parte dos lacaios fica desligada"]);
+  b.resistencias.filter(r => r.agora < 75).forEach(r => alertas.push([`${r.nome} desprotegido: ${n(r.agora)}% de 75%`, r.agora >= 60 ? "medio" : "", `faltam ${n(75 - r.agora)}% para o teto`]));
+  b.atributos.filter(a => a.precisa > a.tem).forEach(a => alertas.push([`${NOME_ATRIB[a.nome] || a.nome} insuficiente: ${n(a.tem)}`, "", `faltam ${n(a.precisa - a.tem)} para os requisitos`]));
+  $("#mesa").hidden = !alertas.length;
+  encher("#mesa-itens", alertas.map(([t, tom, d]) => { const s = el("span", tom), c = el("div"); s.innerHTML = iconeAviso; c.append(el("strong", "", t), el("em", "", d || "")); s.append(c); return s; }));
+  // pontos fortes e gargalos
+  const forte = [], nivelLac = b.equipado.reduce((t, i) => t + i.mods.reduce((u, m) => u + (+(m.match(/\+(\d+) to Level of all Minion Skills/)?.[1]) || 0), 0), 0);
+  const noTeto = b.resistencias.filter(r => r.agora >= 75).map(r => r.nome.toLowerCase());
+  if(noTeto.length) forte.push(`Resistência a ${noTeto.join(" e ")} no teto`);
+  if(nivelLac) forte.push(`+${nivelLac} ao nível das habilidades de lacaios`);
+  encher("#fortes", forte.length ? forte.map(t => el("div", "forte", "✓ " + t)) : [el("div", "fraco", "—")]);
+  encher("#gargalos", alertas.length ? alertas.slice(0, 3).map(([t]) => el("div", "gargalo", "• " + t)) : [el("div", "fraco", "Nenhum alerta.")]);
+  const HEX = '<polygon points="12,1.2 21.5,6.6 21.5,17.4 12,22.8 2.5,17.4 2.5,6.6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.1"/>';
+  const ICONE = {
+    Fogo: '<path fill="currentColor" d="M12 4c.6 3 4.3 4.7 4.3 8.6A4.3 4.3 0 0 1 12 17a4.3 4.3 0 0 1-4.3-4.4c0-1.7.8-2.8 1.6-3.7.3 1.2.8 1.8 1.5 2C10.2 8.6 10.6 6 12 4z"/><path fill="#0b0b0e" fill-opacity=".45" d="M12 17a2.2 2.2 0 0 1-2.2-2.3c0-1.3 1.1-2 1.5-3.2.8.9 2.9 1.9 2.9 3.4A2.2 2.2 0 0 1 12 17z"/>',
+    Gelo: '<g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M12 5.2v13.6M6.1 8.6l11.8 6.8M17.9 8.6 6.1 15.4"/><path d="M10.3 6.3 12 8l1.7-1.7M10.3 17.7 12 16l1.7 1.7M6.4 11l2.3.4-.5 2.3M17.6 13l-2.3-.4.5-2.3M6.4 13l2.3-.4-.5-2.3M17.6 11l-2.3.4.5 2.3"/></g>',
+    Raio: '<path fill="currentColor" d="M13.2 4 7.2 12.6h3.7l-1 6.4 6.2-9h-3.8z"/>',
+    Caos: '<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 7.2a4.8 4.8 0 1 1-4.8 4.8"/><path d="M12 10.2a1.8 1.8 0 1 1-1.8 1.8"/><path d="M7.2 12a4.8 4.8 0 0 1 3-4.4"/></g>'};
+  const COR_RES = {Fogo: "#e0684b", Gelo: "#5fa8d8", Raio: "#e2c84f", Caos: "#9a6fd8"};
+  const linhasRes = b.resistencias.map(r => ({nome: r.nome, valor: r.agora, caos: false})).concat([{nome: "Caos", valor: b.caos, caos: true}]);
+  encher("#resistencias", linhasRes.map(r => {
+    const caixa = el("div", "res"), topoR = el("div", "linha"), barra = el("div", "barra"), i3 = el("i"), nome = el("span", "nome-res");
+    caixa.style.setProperty("--c", COR_RES[r.nome]);
+    const ic = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ic.setAttribute("viewBox", "0 0 24 24"); ic.innerHTML = HEX + ICONE[r.nome];
+    nome.append(ic, r.nome); topoR.append(nome, el("strong", "", `${n(r.valor)}% de 75%`));
+    i3.style.width = Math.max(0, Math.min(100, r.valor)) + "%"; i3.style.background = COR_RES[r.nome];
+    barra.append(i3, el("u"));
+    const falta = Math.round(75 - r.valor);
+    const nota = el("div", "nota " + (r.valor >= 75 ? "max-t" : r.caos ? "fraco" : "alerta-t"), r.valor >= 75 ? "MÁX" : r.caos ? `faltam ${n(falta)}% para o teto (opcional)` : `faltam ${n(falta)}% para o teto`);
+    caixa.append(topoR, barra, nota); return caixa; }));
   $("#nota-res").textContent = b.ajuste ? `Estimativa para o ato ${b.ato}. Confira na ficha do personagem (tecla C).` : "";
-  encher("#prioridades", b.prioridades.length ? b.prioridades.map(p => {
-    const linha = el("div", "prio"), txt = el("div");
-    txt.append(el("strong", "", p.titulo), el("div", "fraco", p.texto));
-    linha.append(el("span", "selo " + p.grau), txt); return linha; }) : [el("div", "fraco", "Nada urgente.")]);
+  montarPassos(b);
 
   const atual = b.comparacao[0];
-  encher("#estagio", b.estagios.map(nome => { const o = el("option", "", nome); o.selected = atual && nome === atual.estagio; return o; }));
+  ["#estagio", "#estagio-ajustes"].forEach(id => encher(id, b.estagios.map(nome => { const o = el("option", "", nome); o.selected = atual && nome === atual.estagio; return o; })));
+  const ps = $("#passivas-estagio"); if(ps.options.length && atual) ps.value = atual.estagio;
   $("#info-estagio").textContent = atual ? "Guia: " + atual.estagio : "";
   const lineage = new Set((b.lineage || []).map(s => s.toLowerCase()));
   const chips = (lista, classe) => lista.map(s => { const c = el("span", "chip " + classe, s + (lineage.has(s.toLowerCase()) ? " ★" : ""));
@@ -405,7 +670,15 @@ async function carregarBoneco(estagio){
     const li = el("li"); li.append(el("strong", "", g.nome), el("span", "fraco", "  nível " + g.nivel), el("br"), ...chips(g.suportes, "")); return li; }));
   desenharEquipamento(b);
 }
-$("#estagio").onchange = e => carregarBoneco(e.target.value);
+async function escolherEstagio(nome){
+  await pedir("/api/estagio", {estagio: nome});
+  await carregarBoneco();
+  const ps = $("#passivas-estagio"); if(ps.options.length) ps.value = nome;
+  if($("#passivas").classList.contains("ativa")) carregarPassivas();
+  if($("#comprar").classList.contains("ativa")) carregarComprar();
+}
+$("#estagio").onchange = e => escolherEstagio(e.target.value);
+$("#estagio-ajustes").onchange = e => escolherEstagio(e.target.value);
 
 // pistas sem IA: destaca o que costuma importar
 const PISTAS = [/resist[eê]ncia|resistance/i, /n[ií]vel de todas|level of all/i, /esp[ií]rito|spirit/i,
@@ -430,6 +703,16 @@ function cartaoItem(c){
     decisoes.append(b);
   });
   const comparacao = el("div"), valor = el("div", "resposta"); valor.hidden = true;
+  if(!c.imagem){
+    const guardar = el("button", "acao leve", "Guardar");
+    guardar.title = "Lembra este item para testar junto com os outros guardados";
+    guardar.onclick = async () => {
+      guardar.disabled = true;
+      try{ const x = await pedir("/api/guardar", {arquivo: c.arquivo}); guardar.textContent = x.aviso || "Guardado"; if(!x.aviso) carregarGuardados(); else guardar.disabled = false; }
+      catch(e){ guardar.textContent = "Não deu certo"; guardar.disabled = false; }
+    };
+    botoes.prepend(guardar);
+  }
   if(c.raro){
     const quanto = el("button", "acao leve", "Quanto vale?");
     quanto.onclick = async () => {
@@ -731,7 +1014,7 @@ async function carregarPassivas(){
   if(!sel.options.length){
     (d.estagios || []).forEach(e => sel.append(new Option(e, e)));
     if(d.comparacao && d.comparacao[0]) sel.value = d.estagios.find(e => e === d.comparacao[0].estagio) || "";
-    sel.onchange = () => { carregarPassivas(); };
+    sel.onchange = () => escolherEstagio(sel.value);
   }
   $("#passivas-idade").textContent = d.horas != null ? `(salvo no Path of Building há ${d.horas < 1 ? Math.round(d.horas * 60) + " min" : Math.round(d.horas) + " h"})` : "";
   if(d.erro) return encher("#passivas-corpo", [el("div", "desce", d.erro)]);
@@ -753,6 +1036,33 @@ async function carregarPassivas(){
     }
     return caixa;
   }));
+}
+
+async function carregarGuardados(){
+  let lista, comb = null;
+  try{ lista = (await pedir("/api/guardados")).itens; }catch(e){ return; }
+  const partes = [];
+  if(!lista.length) partes.push(el("div", "fraco", "Nenhum item guardado ainda."));
+  else{
+    const chips = el("div", "", ""); chips.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin:10px 0";
+    lista.forEach(g => { const b = el("button", "acao leve pequeno", g.titulo + " ✕"); b.title = "Tirar da lista";
+      b.onclick = async () => { await pedir("/api/guardar_remover", {id: g.id}); carregarGuardados(); }; chips.append(b); });
+    partes.push(chips);
+  }
+  encher("#guardados-corpo", partes.concat(lista.length >= 2 ? [el("div", "fraco", "Testando as combinações…")] : []));
+  if(lista.length < 2) return;
+  try{ comb = await pedir("/api/combinacoes"); }catch(e){ return encher("#guardados-corpo", partes.concat([el("div", "desce", "Não consegui testar agora: " + e.message)])); }
+  if(comb.erro) return encher("#guardados-corpo", partes.concat([el("div", "desce", comb.erro)]));
+  if(!comb.pares.length) partes.push(el("div", "fraco", "Nenhum par melhora o personagem."));
+  comb.pares.forEach((p, i) => {
+    const c = el("div", "cartao"); c.style.cssText = "margin-top:10px;padding:12px 14px";
+    c.append(el("strong", "", `${i + 1}. ${p.a}  +  ${p.b}`),
+      el("div", "fraco", `Lugares: ${p.lugares.map(l => NOMES_LUGAR[l] || l).join(" e ")}` + (p.dano ? ` · dano ${p.dano > 0 ? "+" : ""}${n(p.dano)}%` : "")));
+    if(p.fecha.length) c.append(el("div", "sobe", "✓ Fecha 75% de: " + p.fecha.join(", ")));
+    p.mudou.forEach(m => c.append(el("div", m.para > m.de ? "sobe" : "desce", `${m.nome}: ${n(m.de)} → ${n(m.para)}`)));
+    partes.push(c);
+  });
+  encher("#guardados-corpo", partes);
 }
 
 let comprarTimer = null;
@@ -788,8 +1098,36 @@ async function carregarComprar(){
   encher("#comprar-gemas", d.gemas && d.gemas.length ? d.gemas.map(g => {
     const l = el("div", ""); l.append(el("strong", "", g.nome), el("span", "fraco", ` (${g.lineage ? "suporte Lineage" : g.tipo}) · ` + (g.exaltados == null ? "sem preço aqui (costuma ser barata)" : "≈ " + n(g.exaltados) + " exalted") + (g.lineage ? " · só por drop ou compra: não se lapida de gema bruta" : ""))); return l; })
     : [el("div", "fraco", d.calculando ? info : "Nenhuma gema faltando para o guia.")]);
+  const enc = d.encaixes && d.encaixes.itens || [];
+  encher("#comprar-encaixes", enc.length ? [...enc.map(e => { const l = el("div", ""); l.append(el("strong", "", e.skill), el("span", "fraco", ` · guia usa ${e.guia} suportes, você usa ${e.tenho} → ${e.orbe}` + (e.exaltados != null ? ` (≈ ${n(e.exaltados)} exalted)` : "") + (e.principal ? " · habilidade principal" : ""))); return l; }),
+    el("div", "veredito", "Se faltar encaixe em todas: ≈ " + n(enc.reduce((s, e) => s + (e.exaltados || 0), 0)) + " exalted")]
+    : [el("div", "fraco", d.calculando ? info : "Você já usa tantos suportes quanto o guia pede.")]);
   if(d.calculando || !d.feito_em) comprarTimer = setTimeout(carregarComprar, d.espera > 0 ? 30000 : 4000);
 }
+$("#form-orcamento").onsubmit = async ev => {
+  ev.preventDefault();
+  const v = $("#orc-valor").value, m = $("#orc-moeda").value, alvo = "#orcamento-resultado";
+  encher(alvo, [el("div", "fraco", "Calculando…")]);
+  let d; try{ d = await pedir("/api/orcamento?valor=" + encodeURIComponent(v) + "&moeda=" + m); }catch(e){ return encher(alvo, [el("div", "desce", e.message)]); }
+  if(d.erro) return encher(alvo, [el("div", "desce", d.erro)]);
+  const nivel = parseInt($("#info").textContent.match(/nível (\d+)/)?.[1] || 0);
+  const partes = [el("div", "alerta", d.itens.length || d.gemas.length || d.runas
+    ? `Com ${v} ${m}${m === "divine" ? " (≈ " + n(d.teto) + " exalted)" : ""}: gasta ≈ ${n(d.gasto)} e sobra ≈ ${n(d.sobra)}. Os preços mudam: confira o anúncio antes de comprar.`
+    : "Nenhum anúncio que ajude cabe nesse valor agora. Tente um valor maior.")];
+  if(d.runas){ partes.push(el("h3", "", `1º passo: runas (≈ ${n(d.runas.total)} exalted)`));
+    d.runas.sugestoes.forEach(s => partes.push(el("div", "", `• ${s.runa} no ${s.lugar} (${s.item}): ${s.efeito}, ≈ ${n(s.preco)} exalted` + (s.precisa_abrir ? " — precisa abrir um encaixe" : ""))));
+    if(d.runas.orbs) partes.push(el("div", "fraco", `Abrir encaixe: ${d.runas.orbs} × Artificer's Orb, já contado no total.`));
+    if(d.itens.length) partes.push(el("div", "fraco", "Se comprar uma peça que já traga resistência, confira de novo se ainda precisa dessas runas.")); }
+  if(d.encaixes && d.encaixes.length){ partes.push(el("h3", "", `${d.runas ? "2º" : "1º"} passo: encaixes de suporte`));
+    d.encaixes.forEach(e => partes.push(el("div", "", `• ${e.skill}: o guia usa ${e.guia} suportes (você usa ${e.tenho}) → ${e.orbe}, ≈ ${n(e.exaltados)} exalted`)));
+    partes.push(el("div", "fraco", "O orbe só serve se a gema tiver menos encaixes que isso: confira no jogo antes de gastar. O 5º encaixe é caro, por isso só entra com parte do valor.")); }
+  if(d.sem_anuncios) partes.push(el("div", "fraco", "Ainda não tenho a lista de anúncios do mercado (ela aparece em O que comprar, depois de procurar): por isso só mostrei runas e encaixes."));
+  if(d.itens.length) partes.push(el("h3", "", "Depois: peças do mercado"));
+  d.itens.forEach(x => { const c = cartaoAnuncio(x, {nivel_boneco: nivel, link: x.link}); c.prepend(el("div", "fraco", "Para o lugar: " + x.lugar)); partes.push(c); });
+  if(d.gemas.length){ partes.push(el("h3", "", "Com o troco: gemas que faltam"));
+    d.gemas.forEach(g => partes.push(el("div", "", `${g.nome} · ≈ ${n(g.exaltados)} exalted`))); }
+  encher(alvo, partes);
+};
 $("#comprar-refazer").onclick = async () => { await pedir("/api/comprar_refazer", {}); carregarComprar(); };
 
 async function carregarOportunidades(){
@@ -913,9 +1251,23 @@ document.addEventListener("click", e => {
 });
 $("#direta").onclick = async () => { await pedir("/api/config", {compra_direta: !compraDireta}); atualizarEstado(); };
 $("#som").onclick = async () => { await pedir("/api/config", {som: !somLigado}); atualizarEstado(); };
-async function conferirVersao(){
+function mostrarVersao(v){
+  const selo = $("#selo-versao"), texto = $("#versao-texto");
+  const atual = "v" + (v.atual || "?");
+  const msg = v.erro ? `${atual} · não consegui conferir agora` : v.tem_nova ? `${atual} · tem versão nova (${v.nova})` : `${atual} · é a última versão`;
+  selo.textContent = v.tem_nova ? `${atual} · nova: ${v.nova}` : atual + (v.erro ? "" : " ✓");
+  selo.classList.toggle("nova", !!v.tem_nova);
+  if(texto) texto.textContent = msg;
+}
+$("#selo-versao").onclick = () => abrir("ajustes");
+$("#versao-conferir").onclick = async e => {
+  e.target.disabled = true; $("#versao-texto").textContent = "Conferindo…";
+  try{ await conferirVersao(true); }finally{ e.target.disabled = false; }
+};
+async function conferirVersao(forcar){
   try{
-    const v = await (await fetch("/api/versao")).json();
+    const v = await (await fetch("/api/versao" + (forcar ? "?forcar=1" : ""))).json();
+    mostrarVersao(v);
     const caixa = $("#aviso-versao");
     if(!v.tem_nova){ caixa.hidden = true; return; }
     caixa.hidden = false;
@@ -1013,6 +1365,10 @@ $("#form-ia").onsubmit = e => {
 };
 $("#texto").onkeydown = e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("#form-ia").requestSubmit(); } };
 
+document.addEventListener("mousemove", e => {
+  const c = e.target.closest && e.target.closest(".cartao,.numero"); if(!c) return;
+  const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+});
 moverPilula(); window.addEventListener("load", moverPilula);
 carregarSetup(); atualizarEstado().then(() => carregarBoneco()).then(carregarDesejos).then(carregarVigias).then(carregarOportunidades);
 setInterval(atualizarEstado, 4000);

@@ -5,6 +5,7 @@ A arte é da GGG e não vai no pacote do app.
 """
 import json
 import os
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -79,3 +80,9 @@ def ilustrar(boneco):
     artes = [f"File:{n} portrait.png" for n in nomes]
     urls = enderecos(artes)
     boneco["arte"] = next((urls[a] for a in artes if urls[a]), "")
+    cenas = [f"File:{n} official art.jpg" for n in nomes] + [f"File:{n} character class.jpg" for n in nomes]
+    urls = enderecos(cenas)
+    cena = next((urls[a] for a in cenas if urls[a]), "")
+    # a imagem original é enorme: pede à wiki uma cópia de 1600 pixels de largura
+    m = cena and re.match(r"(.*/images)/(\w/\w\w)/([^/]+)$", cena)
+    boneco["cena"] = f"{m.group(1)}/thumb/{m.group(2)}/{m.group(3)}/1600px-{m.group(3)}" if m else ""

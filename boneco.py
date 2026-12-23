@@ -128,6 +128,8 @@ def coletar(estagio=None):
     r["caos"] = stat.get("ChaosResist", 0)
     r["vida"], r["escudo"], r["mana"] = (stat.get(k, 0) for k in ("Life", "EnergyShield", "Mana"))
     r["espirito"], r["espirito_livre"] = stat.get("Spirit", 0), stat.get("SpiritUnreserved", 0)
+    r["armadura"], r["evasao"] = stat.get("Armour", 0), stat.get("Evasion", 0)
+    r["movimento"] = round((stat.get("EffectiveMovementSpeedMod", 1) - 1) * 100)
     r["atributos"] = [{"nome": a, "tem": stat.get(a, 0), "precisa": stat.get("Req" + a, 0)}
                       for a in ("Str", "Dex", "Int")]
 
@@ -153,7 +155,7 @@ def coletar(estagio=None):
 
     estagios = estagios_do_guia(dados["personagens"].get(nome))
     escolhido = estagio or dados.get("estagio", {}).get(nome)
-    nomes = [e for e in estagios if escolhido and e.startswith(escolhido)]
+    nomes = [e for e in estagios if escolhido and e == escolhido] or [e for e in estagios if escolhido and e.startswith(escolhido)]
     if not nomes:
         for e in estagios:
             m = re.search(r"\((\d+)-(\d+)\)", e)
@@ -167,7 +169,8 @@ def coletar(estagio=None):
                 faltas.append({"skill": skill, "nao_tem": True, "suportes": sorted(suportes)})
             elif suportes - tenho[skill]:
                 faltas.append({"skill": skill, "nao_tem": False, "suportes": sorted(suportes - tenho[skill])})
-        r["comparacao"].append({"estagio": e, "faltas": faltas,
+        pedidos = [{"skill": s, "guia": min(len(sup), 5), "tenho": len(tenho.get(s, ()))} for s, sup in estagios[e].items()]  # suportes que o guia usa em cada habilidade
+        r["comparacao"].append({"estagio": e, "faltas": faltas, "pedidos": pedidos,
                                 "sobrando": [s for s in tenho if s not in estagios[e]]})
     return r
 

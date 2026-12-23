@@ -33,6 +33,11 @@ def comparar_varios(build, textos):
 
 
 
+def combinar(build, textos, so_o_primeiro=False):
+    """Veste cada par de itens ao mesmo tempo: {"antes": ..., "pares": [{a, b, lugares, depois | erro}]}."""
+    return comparar(build, ("@@PARES1@@" if so_o_primeiro else "@@PARES@@") + "\n@@ITEM@@\n".join(textos), limite=300)
+
+
 def _rodar(build, texto, usuario):
     os.add_dll_directory(POB)
     lib = C.CDLL(os.path.join(POB, "lua51.dll"))

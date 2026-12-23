@@ -90,6 +90,65 @@ local function avaliar(texto)
   return { nome = item.name, nivel = item.requirements.level or 0, antes = antes, trocas = trocas, ignoradas = ignoradas }
 end
 
+-- pares: "@@PARES@@" + itens separados por @@ITEM@@. Veste os dois ao mesmo tempo (cada um em um lugar) e devolve os números.
+local function lugaresDe(item)
+  return TIPOS[item.type] or ((item.base.weapon or item.type == "Wand" or item.type == "Sceptre" or item.type == "Staff") and { "Weapon 1" }) or {}
+end
+local function pares(textos, so1)
+  local itens = {}
+  for i, t in ipairs(textos) do
+    local ok, item = pcall(function() local it = new("Item"):Item(t); if not it.base then error("base") end; it:BuildModList(); return it end)
+    itens[i] = ok and item or false
+  end
+  local saida = {}
+  for i = 1, #itens do for j = i + 1, #itens do
+    if so1 and i > 1 then break end
+    local a, b = itens[i], itens[j]
+    local r = { a = i - 1, b = j - 1 }
+    if a and b then
+      local la, lb
+      for _, x in ipairs(lugaresDe(a)) do for _, y in ipairs(lugaresDe(b)) do
+        if not la and x ~= y then la, lb = x, y end
+      end end
+      if la then
+        r.so_b = numeros(calc({ repSlotName = lb, repItem = b }, true))
+        local slotA = build.itemsTab.slots[la]
+        local antigo = slotA.selItemId
+        build.itemsTab:AddItem(a, true)
+        slotA:SetSelItemId(a.id)
+        build.buildFlag = true; main:OnFrame()
+        local c2 = build.calcsTab:GetMiscCalculator()
+        r.lugares = { la, lb }
+        r.depois = numeros(c2({ repSlotName = lb, repItem = b }, true))
+        slotA:SetSelItemId(antigo)
+        build.itemsTab.items[a.id] = nil
+        build.buildFlag = true; main:OnFrame()
+        -- itemOrderList: tira o item temporário
+        for k = #build.itemsTab.itemOrderList, 1, -1 do if build.itemsTab.itemOrderList[k] == a.id then table.remove(build.itemsTab.itemOrderList, k) end end
+        a.id = nil
+      else r.erro = "mesmo lugar" end
+    else r.erro = "item" end
+    saida[#saida+1] = r
+  end end
+  return dkjson.encode({ antes = antes, pares = saida })
+end
+if TEXTO:sub(1, 9) == "@@PARES@@" or TEXTO:sub(1, 10) == "@@PARES1@@" then
+  local so1 = TEXTO:sub(1, 10) == "@@PARES1@@"
+  local lista, pos = {}, 1
+  local corpo = TEXTO:sub(so1 and 11 or 10)
+  local SEP = "\n@@ITEM@@\n"
+  while true do
+    local x, y = corpo:find(SEP, pos, true)
+    lista[#lista+1] = corpo:sub(pos, x and x - 1 or #corpo)
+    if not x then break end
+    pos = y + 1
+  end
+  return pares(lista, so1)
+end
+
+-- só os números da build como está (sem item novo)
+if TEXTO == "@@BASE@@" then return dkjson.encode({ antes = antes }) end
+
 -- vários itens de uma vez: separados por uma linha com @@ITEM@@
 local SEPARADOR = "\n@@ITEM@@\n"
 if TEXTO:find(SEPARADOR, 1, true) then

@@ -147,7 +147,7 @@ def coletar(estagio=None):
         return r
     nivel = int(ET.parse(caminho).getroot().find("Build").get("level"))
     escolhido = estagio or dados.get("estagio", {}).get(nome)
-    alvo = [e for e in guias if escolhido and e.startswith(escolhido)]
+    alvo = [e for e in guias if escolhido and e == escolhido] or [e for e in guias if escolhido and e.startswith(escolhido)]
     if not alvo:
         alvo = [e for e in guias if (m := re.search(r"\((\d+)-(\d+)\)", e)) and int(m[1]) <= nivel <= int(m[2])]
     ordem = list(guias)
@@ -282,7 +282,7 @@ def desenho(estagio=None):
     tenho = {n for n in _no_do_personagem(caminho) if n in nos and not nos[n]["inicio"]}
     guias, _ = _estagios_do_guia(dados["personagens"].get(nome))
     escolhido = estagio or dados.get("estagio", {}).get(nome) or ""
-    alvo = next((e for e in guias if escolhido and e.startswith(escolhido)), None)
+    alvo = next((e for e in guias if escolhido and e == escolhido), None) or next((e for e in guias if escolhido and e.startswith(escolhido)), None)
     guia = set(guias.get(alvo, []))
     marcas = ler_marcas(nome) - tenho  # o que o Path of Building já trouxe sai da lista de marcas
     saida = []

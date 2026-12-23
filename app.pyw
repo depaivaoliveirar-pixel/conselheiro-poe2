@@ -29,6 +29,8 @@ import atualizador  # noqa: E402
 import compras  # noqa: E402
 import passivas  # noqa: E402
 import raros  # noqa: E402
+import alvo  # noqa: E402
+import guardados  # noqa: E402
 import runas  # noqa: E402
 import triagem  # noqa: E402
 import oportunidades  # noqa: E402
@@ -259,6 +261,19 @@ def escolher_personagem(arquivo, guia):
         json.dump(dados, f, ensure_ascii=False, indent=1)
 
 
+def escolher_estagio(estagio):
+    """Guarda o estágio do guia (ex.: Endgame - Life Reservation) para o app inteiro."""
+    with open(os.path.join(AQUI, "personagens.json"), encoding="utf-8") as f:
+        dados = json.load(f)
+    nome = dados["atual"]
+    if estagio not in boneco.estagios_do_guia(dados.get("personagens", {}).get(nome)):
+        raise ValueError("Esse estágio não existe no guia escolhido.")
+    dados.setdefault("estagio", {})[nome] = estagio
+    with open(os.path.join(AQUI, "personagens.json"), "w", encoding="utf-8") as f:
+        json.dump(dados, f, ensure_ascii=False, indent=1)
+    compras.estado["assinatura"], compras.estado["feito_em"] = "refazer", 0
+
+
 def build_atual():
     """Nome da build do personagem atual: as listas de desejos e vigias são guardadas por build."""
     with open(os.path.join(AQUI, "personagens.json"), encoding="utf-8") as f:
@@ -459,6 +474,9 @@ class Pedidos(BaseHTTPRequestHandler):
             if url.path == "/":
                 with open(os.path.join(AQUI, "web", "index.html"), "rb") as f:
                     self.responder(f.read(), "text/html; charset=utf-8")
+            elif url.path.startswith("/fundos/") and url.path.endswith(".jpg"):
+                with open(os.path.join(AQUI, "web", "fundos", os.path.basename(url.path)), "rb") as f:
+                    self.responder(f.read(), "image/jpeg")
             elif url.path == "/api/boneco":
                 atualizar()
                 b = boneco.coletar(q.get("estagio") or None)
@@ -496,11 +514,38 @@ class Pedidos(BaseHTTPRequestHandler):
                 self.responder(passivas.coletar(q.get("estagio") or None))
             elif url.path == "/api/passivas_desenho":
                 self.responder(passivas.desenho(q.get("estagio") or None))
+            elif url.path == "/api/alvo":
+                try:
+                    self.responder(alvo.calcular(q.get("estagio") or None))
+                except Exception as erro:  # estimativa é um extra: nunca derruba a tela
+                    print("Alvo do guia indisponível:", repr(erro))
+                    self.responder({"erro": "Não consegui calcular o alvo do guia agora."})
             elif url.path == "/api/comprar":
                 compras.atualizar()
                 self.responder(compras.ler())
+            elif url.path == "/api/orcamento":
+                try:
+                    valor = float(q.get("valor", "0").replace(",", "."))
+                    if valor <= 0:
+                        raise ValueError
+                except ValueError:
+                    self.responder({"erro": "Digite um valor maior que zero."})
+                else:
+                    try:
+                        self.responder(compras.orcamento(valor, "divine" if q.get("moeda") == "divine" else "exalted"))
+                    except Exception as erro:
+                        print("Orçamento:", repr(erro))
+                        self.responder({"erro": str(erro)[:160] or "Não consegui montar agora."})
+            elif url.path == "/api/guardados":
+                self.responder({"itens": guardados.listar()})
+            elif url.path == "/api/combinacoes":
+                try:
+                    self.responder(guardados.combinacoes(traduzir_bases))
+                except Exception as erro:
+                    print("Combinações:", repr(erro))
+                    self.responder({"erro": "Não consegui testar as combinações agora."})
             elif url.path == "/api/versao":
-                self.responder(atualizador.conferir())
+                self.responder(atualizador.conferir(bool(q.get("forcar"))))
             elif url.path == "/api/login":
                 self.responder({"logado": status_login()})
             elif url.path == "/api/imagem":
@@ -560,6 +605,20 @@ class Pedidos(BaseHTTPRequestHandler):
             elif self.path == "/api/login":
                 entrar_na_conta()
                 self.responder({"ok": True})
+            elif self.path == "/api/guardar":
+                texto = dados.get("texto") or ""
+                if dados.get("arquivo"):
+                    with open(os.path.join(CAPTURAS, os.path.basename(dados["arquivo"])), encoding="utf-8", errors="replace") as f:
+                        texto = f.read()
+                texto = texto.replace("\r", "")
+                if not texto.strip().startswith(("Item Class", "Rarity")) and "Rarity:" not in texto[:200]:
+                    self.responder({"aviso": "Só guardo itens copiados do jogo (com o texto)."})
+                elif em_portugues(texto):
+                    self.responder({"aviso": "Esse item está em português. Copie de novo com o jogo em inglês."})
+                else:
+                    self.responder(guardados.guardar(texto[:8000]))
+            elif self.path == "/api/guardar_remover":
+                self.responder(guardados.remover(str(dados.get("id", ""))))
             elif self.path == "/api/apagar":
                 self.responder({"apagados": apagar_capturas(dados.get("arquivo"), bool(dados.get("todas")), dados.get("decisao"))})
             elif self.path == "/api/setup":
@@ -590,11 +649,27 @@ class Pedidos(BaseHTTPRequestHandler):
                 self.responder({"ok": True})
             elif self.path == "/api/mercado":
                 self.responder(mercado.procurar(str(dados.get("lugar", ""))))
+            elif self.path == "/api/estagio":
+                escolher_estagio(str(dados.get("estagio", "")))
+                self.responder({"ok": True})
             elif self.path == "/api/triar":
                 with open(os.path.join(CAPTURAS, os.path.basename(str(dados.get("captura", "")))), encoding="utf-8", errors="replace") as f:
                     texto_item = f.read()
                 try:
-                    self.responder(triagem.triar(texto_item, lambda t: comparar_item(t, None)))
+                    r = triagem.triar(texto_item, lambda t: comparar_item(t, None))
+                    try:
+                        if r.get("veredito") == "GUARDAR":  # o app lembra: quando cair algo que complete, ele avisa
+                            if guardados.guardar(texto_item, auto=True).get("ok"):
+                                r["motivo"] += " Guardei na lista de guardados."
+                        elif r.get("veredito") != "?":
+                            c = guardados.com_guardados(texto_item, traduzir_bases)
+                            if c and c["nota"] >= 3:
+                                r["veredito"] = "USAR JUNTO"
+                                extra = (" Fecha 75% de " + ", ".join(c["fecha"]) + ".") if c["fecha"] else ""
+                                r["motivo"] = f"Junto com o guardado {c['guardado']} (lugares: {' e '.join(c['lugares'])}) melhora o personagem.{extra} Quando vestir, tire o que está nesses lugares."
+                    except Exception as erro:
+                        print("Guardados na triagem:", repr(erro))
+                    self.responder(r)
                 except Exception as erro:
                     self.responder({"titulo": "Item", "veredito": "?", "motivo": "Não consegui avaliar: %s" % erro, "preco": ""})
             elif self.path == "/api/comparar":
