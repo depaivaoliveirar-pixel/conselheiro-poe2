@@ -79,6 +79,15 @@ def pedir(url, corpo=None):
         raise RuntimeError("Não consegui falar com o site de troca.")
 
 
+def compra_direta():
+    """Só anúncios com compra instantânea (não dependem do vendedor responder). Ligado por padrão; Ajustes desliga."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json"), encoding="utf-8") as f:
+            return bool(json.load(f).get("compra_direta", True))
+    except (OSError, ValueError):
+        return True
+
+
 def consulta(b, lugar, maximo=None):
     """Busca pelo que o personagem precisa: ao menos 2 destes atributos no mesmo item."""
     filtros = []
@@ -91,7 +100,7 @@ def consulta(b, lugar, maximo=None):
     filtros_gerais = {"type_filters": {"filters": {"category": {"option": CATEGORIAS[lugar]}}}}
     if maximo:
         filtros_gerais["trade_filters"] = {"filters": {"price": {"option": "exalted", "max": maximo}}}
-    return {"query": {"status": {"option": "online"}, "filters": filtros_gerais,
+    return {"query": {"status": {"option": "securable" if compra_direta() else "online"}, "filters": filtros_gerais,
                       "stats": [{"type": "count", "value": {"min": 2}, "filters": filtros}]},
             "sort": {"price": "asc"}}
 
@@ -190,7 +199,7 @@ def _procurar(lugar, maximo, quantidade):
                         "sai": troca["sai"], "antes": r["antes"], "depois": troca["depois"],
                         "nota": pontos(b, r["antes"], troca["depois"]), "ignoradas": r["ignoradas"],
                         "mods": [limpar(m["description"]) for k in ("implicitMods", "explicitMods") for m in item.get(k, [])],
-                        "mensagem": a["listing"].get("whisper", ""), "online": bool(a["listing"]["account"].get("online")),
+                        "mensagem": a["listing"].get("whisper", ""), "direta": compra_direta(), "taxa": a["listing"].get("fee"), "online": bool(a["listing"]["account"].get("online")),
                         "texto": texto_do_item(item), "lugar_troca": troca["lugar"], "conta": a["listing"]["account"].get("name", ""), "base": item.get("baseType") or item.get("typeLine", ""),
                         "posicao": posicao, "valor": p.get("amount"), "moeda": MOEDAS.get(p.get("currency"), p.get("currency", ""))})
     try:  # ícone da moeda do preço, para mostrar o que levar no inventário

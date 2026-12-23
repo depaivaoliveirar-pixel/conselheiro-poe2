@@ -37,7 +37,10 @@ def ficha(lugar, texto):
     raridade, linhas = m[1].upper() if m else "NORMAL", mods(texto)
     nome = linhas[0] if linhas else lugar
     base = linhas[1] if raridade in ("RARE", "UNIQUE", "RELIC") and len(linhas) > 1 else nome
-    return {"lugar": lugar, "raridade": raridade, "nome": nome, "base": base, "mods": linhas}
+    soq = re.search(r"^\s*Sockets:\s*(.*)$", texto, re.M)
+    return {"lugar": lugar, "raridade": raridade, "nome": nome, "base": base, "mods": linhas,
+            "encaixes": len(re.findall(r"[A-Z]", soq[1])) if soq else 0,
+            "runas": re.findall(r"^\s*Rune:\s*(.+?)\s*$", texto, re.M), "corrompido": bool(re.search(r"^\s*Corrupted\s*$", texto, re.M))}
 
 
 EQUIPADO = os.path.join(AQUI, "equipado.json")  # pessoal: o que o app marcou como vestido (não vai no pacote)

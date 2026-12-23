@@ -6,41 +6,49 @@
 <title>Conselheiro</title>
 <style>
 :root{
-  --fundo:#0e0d0c; --painel:#181614; --painel2:#211e1a; --borda:#332e27;
-  --texto:#e9e3d8; --fraco:#a19787; --ouro:#d2a857; --ouro-fraco:#8a7040;
-  --bom:#7fb069; --medio:#e0a84e; --ruim:#d8604c;
+  --fundo:#0a0a0c; --painel:#111115; --painel2:#18181e; --borda:#222228; --campo:#08080a;
+  --texto:#f4f4f6; --fraco:#8e8e98; --ouro:#c5a059; --ouro-fraco:#7a6540;
+  --bom:#3da46d; --medio:#d6a04a; --ruim:#d2554f;
+  --alta:#2e8b57; --queda:#a52a2a;  /* tons do verde e do vermelho de mercado, para fundos e barras */
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --rapido:150ms ease-out;
   --fogo:#e0684b; --gelo:#5fa8d8; --raio:#e2c84f;
-  --titulo:"Palatino Linotype","Book Antiqua",Georgia,serif;
+  --titulo:Georgia,"Palatino Linotype","Book Antiqua",serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:radial-gradient(1200px 500px at 70% -10%,#2a2016 0,transparent 60%),var(--fundo);
+body{background:radial-gradient(1100px 480px at 75% -12%,#1b1810 0,transparent 62%),var(--fundo);font-variant-numeric:tabular-nums;
   color:var(--texto);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:220px 1fr;overflow:hidden}
-nav{border-right:1px solid var(--borda);padding:22px 14px;display:flex;flex-direction:column;gap:4px;background:#121110}
+nav{border-right:1px solid var(--borda);padding:22px 14px;display:flex;flex-direction:column;gap:4px;background:#0d0d10;position:relative}
 .marca{font-family:var(--titulo);font-size:21px;color:var(--ouro);letter-spacing:.04em;padding:0 10px}
 .sub{font-size:12px;color:var(--fraco);padding:0 10px 18px}
-nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:var(--fraco);border:1px solid transparent}
-nav button:hover{color:var(--texto);background:var(--painel)}
-nav button.ativo{color:var(--texto);background:var(--painel2);border-color:var(--borda);box-shadow:inset 3px 0 0 var(--ouro)}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:var(--fraco);border:1px solid transparent;position:relative;z-index:1;transition:color var(--rapido)}
+nav button:hover{color:var(--texto)}
+nav button.ativo{color:var(--texto)}
+.pilula{position:absolute;top:0;left:0;z-index:0;border-radius:8px;background:var(--painel2);border:1px solid var(--borda);box-shadow:inset 2px 0 0 var(--ouro);pointer-events:none;opacity:0}
+.pilula.pronta{opacity:1;transition:transform 170ms ease-out,width 170ms ease-out,height 170ms ease-out}
 .rodape{margin-top:auto;font-size:12px;color:var(--fraco);padding:0 10px;display:flex;align-items:center;gap:8px}
 .ponto{width:8px;height:8px;border-radius:50%;background:var(--ruim);flex:none}
 .ponto.on{background:var(--bom);box-shadow:0 0 8px var(--bom)}
 main{overflow:auto;padding:28px 34px 40px}
 .aba{display:none;max-width:980px;margin:0 auto}
-.aba.ativa{display:block}
+.aba.ativa{display:block;animation:entra 150ms ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.aba.ativa{animation:none}.pilula.pronta{transition:none}*{scroll-behavior:auto}}
 h1{font-family:var(--titulo);font-weight:400;font-size:28px;line-height:1.2}
+h3{font-size:14px;color:var(--ouro);margin:14px 0 6px}
 h2{font-family:var(--titulo);font-weight:400;font-size:17px;color:var(--ouro);margin-bottom:12px}
 .topo{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .fraco{color:var(--fraco);font-size:13px}
 .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
-.cartao{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:18px 20px}
+.cartao{background:linear-gradient(180deg,#131318,var(--painel));transition:border-color var(--rapido);border:1px solid var(--borda);border-radius:12px;padding:18px 20px}
 .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
 .numero{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:12px 16px}
-.numero b{display:block;font-family:var(--titulo);font-size:26px;font-weight:400;font-variant-numeric:tabular-nums}
+.numero b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.02em}
 .numero span{font-size:12px;color:var(--fraco)}
 .res{margin-bottom:14px}
 .res .linha{display:flex;justify-content:space-between;margin-bottom:5px}
-.barra{height:10px;background:#0b0a09;border-radius:6px;position:relative;overflow:hidden}
+.barra{height:10px;background:var(--campo);border-radius:6px;position:relative;overflow:hidden}
 .barra i{display:block;height:100%;border-radius:6px}
 .barra u{position:absolute;left:75%;top:0;bottom:0;width:2px;background:var(--texto);opacity:.6}
 .prio{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--borda)}
@@ -54,9 +62,11 @@ h2{font-family:var(--titulo);font-weight:400;font-size:17px;color:var(--ouro);ma
 .chip.falta{border-color:var(--ouro-fraco);color:var(--ouro)}
 details summary{cursor:pointer;font-weight:600}
 details div{color:var(--fraco);font-size:13px;padding-top:6px}
-input,textarea,select{font:inherit;color:var(--texto);background:#0b0a09;border:1px solid var(--borda);border-radius:8px;padding:9px 12px}
+input,textarea,select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--borda);border-radius:8px;padding:9px 12px}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--ouro-fraco);outline-offset:1px}
-.acao{font:inherit;cursor:pointer;background:var(--ouro);color:#1a1308;border:0;border-radius:8px;padding:9px 18px;font-weight:600}
+.acao{font:inherit;cursor:pointer;background:var(--ouro);color:#16110a;border:0;border-radius:8px;padding:9px 18px;font-weight:600;transition:filter var(--rapido),border-color var(--rapido),background var(--rapido)}
+.acao:hover:not(:disabled){filter:brightness(1.1)}
+.acao.leve:hover:not(:disabled){background:#c5a05914;filter:none}
 .acao.leve{background:transparent;color:var(--ouro);border:1px solid var(--ouro-fraco)}
 .acao:disabled{opacity:.5;cursor:wait}
 .busca{display:flex;gap:8px;margin-bottom:16px}
@@ -74,20 +84,20 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .achado{border-top:1px solid var(--borda);padding:12px 0}
 .achado:first-child{border-top:0}
 .achado .cabeca{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.achado .preco{color:var(--ouro);font-weight:600}
+.achado .preco{color:var(--ouro);font-weight:600;font-family:var(--mono)}
 .alerta{border:1px solid var(--ouro-fraco);border-radius:10px;padding:10px 14px;color:var(--ouro);margin-bottom:14px;font-size:14px}
 .botoes{display:flex;gap:8px;flex-wrap:wrap}
 .troca-item{margin-top:14px;border-left:3px solid var(--ouro);padding-left:14px}
-.tabela{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.tabela{border-collapse:collapse;margin-top:6px;font-family:var(--mono);font-size:13px}
 .tabela td{padding:2px 18px 2px 0}
 .sobe{color:var(--bom);font-weight:600}.desce{color:var(--ruim);font-weight:600}
 .equipamento{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-bottom:16px}
 .inventario{--c:52px;display:grid;grid-template-columns:repeat(8,var(--c));grid-auto-rows:var(--c);gap:4px}
 .cintura{--c:52px;display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:12px}
 .slot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  border:1px solid var(--borda);border-radius:6px;background:#0b0a09;font-size:11px;line-height:1.25;color:var(--fraco);text-align:center;min-width:0;min-height:0}
+  border:1px solid var(--borda);border-radius:6px;background:var(--campo);font-size:11px;line-height:1.25;color:var(--fraco);text-align:center;min-width:0;min-height:0}
 .slot img{width:100%;height:100%;object-fit:contain;padding:2px}
-.slot:hover,.slot.ativo{border-color:var(--ouro);box-shadow:0 0 10px #d2a85755}
+.slot:hover,.slot.ativo{border-color:var(--ouro);box-shadow:0 0 10px #c5a05944}
 .slot:focus-visible{outline:2px solid var(--ouro-fraco);outline-offset:1px}
 .slot.vazia{cursor:default;border-style:dashed;box-shadow:none;border-color:var(--borda);opacity:.5}
 .cintura .slot{width:var(--c);height:var(--c)}
@@ -107,18 +117,20 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
   .marca,.sub,.rodape{display:none}
   main{padding:18px}
 }
-  .veredito{display:block;font-size:1.15em;color:var(--ouro,#e0b04a);margin-bottom:4px}
+  .veredito{display:block;font-size:1.15em;color:var(--ouro);margin-bottom:4px}
   .decisoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
   .acao.pequeno{padding:3px 9px;font-size:.85em}
-  .resposta a{color:#e0b04a;display:inline-block;margin:6px 0}
+  .resposta a{color:var(--ouro);display:inline-block;margin:6px 0}
 </style>
 </head>
 <body>
 <nav>
+  <div class="pilula" id="pilula"></div>
   <div class="marca">Conselheiro</div>
   <div class="sub">companheiro de Path of Exile 2</div>
   <button data-aba="boneco" class="ativo">Meu personagem</button>
   <button data-aba="comprar">O que comprar</button>
+  <button data-aba="passivas">Passivas</button>
   <button data-aba="gemas">Gemas</button>
   <button data-aba="drops">O que caiu</button>
   <button data-aba="mercado">Mercado<span id="aviso-mercado" hidden> ●</span></button>
@@ -145,10 +157,27 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
     </div>
   </section>
 
+  <section class="aba" id="passivas">
+    <div class="topo"><div><h1>Árvore de passivas</h1><div class="fraco">Compara a árvore do seu personagem com a do guia e mostra o que pegar primeiro.</div></div></div>
+    <div class="cartao" style="margin-bottom:16px;border-color:var(--raio)"><strong>Atenção:</strong> esta aba só muda quando o Path of Building é atualizado. Gastou ponto novo no jogo? Use "Atualizar personagem" em Meu personagem (importar a árvore e salvar) e volte aqui. <span id="passivas-idade" class="fraco"></span></div>
+    <label class="fraco">Comparar com <select id="passivas-estagio"></select></label>
+    <div class="cartao" style="margin-top:12px;padding:10px">
+      <div class="fraco" style="margin-bottom:8px">Arraste para mover, roda do mouse para aproximar. <strong>Clique numa bolinha para marcar que você pegou</strong> (clique de novo para desmarcar). As marcas são só suas e somem sozinhas quando o Path of Building trouxer a passiva.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
+        <button class="acao leve" id="arv-minha">Minha área</button><button class="acao leve" id="arv-asc">Ascendência</button><button class="acao leve" id="arv-tudo">Ver tudo</button>
+        <span class="fraco" id="arv-resumo"></span></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;font-size:12px" class="fraco" id="arv-legenda"></div>
+      <div style="position:relative"><canvas id="arv" style="width:100%;height:620px;background:#08080a;border-radius:8px;cursor:grab;display:block"></canvas>
+        <div id="arv-dica" style="position:absolute;pointer-events:none;display:none;max-width:320px;background:#15151a;border:1px solid var(--borda);border-radius:8px;padding:8px 10px;font-size:13px"></div></div>
+    </div>
+    <h2 style="margin-top:16px">Em lista</h2>
+    <div id="passivas-corpo" style="margin-top:12px"></div>
+  </section>
   <section class="aba" id="comprar">
     <div class="topo"><div><h1>O que comprar agora</h1><div class="fraco" id="comprar-info">O app compara o seu personagem com o que o guia pede e mostra o que mais ajuda. Atualiza sozinho quando você troca de item, sobe de nível ou importa no Path of Building.</div></div>
       <button class="acao leve" id="comprar-refazer">Refazer agora</button></div>
     <div class="cartao" style="margin-bottom:16px"><h2>Primeiro, o que falta</h2><div id="comprar-prioridades"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Solução barata: runas</h2><div id="comprar-runas"><div class="fraco">Conferindo…</div></div></div>
     <div class="cartao" style="margin-bottom:16px"><h2>Itens que mais ajudam</h2><div class="fraco">Ordenados pelo ganho em relação ao preço. Clique em Quero comprar para ver o passo a passo.</div><div id="comprar-itens"></div></div>
     <div class="cartao"><h2>Gemas que faltam para o guia</h2><div id="comprar-gemas"></div></div>
   </section>
@@ -168,8 +197,10 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
     <form class="busca" id="form-comparar"><textarea id="colado" rows="2" placeholder="Ou cole aqui o texto de um item (do jogo ou do site de troca)"></textarea><button class="acao">E se eu vestir?</button></form>
     <div id="colado-resultado"></div>
     <div style="margin-top:16px;text-align:right"><button class="acao leve" id="apagar-todos">Apagar todos os itens da lista</button></div>
+    <div style="margin-top:8px"><button class="acao" id="triar">Triar todos de uma vez</button>
+      <span class="fraco"> Veredito rápido de cada item da lista (sem IA), pelo ganho no personagem e pelo preço.</span></div>
+    <div id="triagem" style="margin-top:8px"></div>
     <div id="itens" style="margin-top:8px"></div>
-    <details style="margin-top:16px"><summary class="fraco">Histórico do que decidi</summary><div id="historico" class="fraco" style="margin-top:8px"></div></details>
   </section>
 
   <section class="aba" id="mercado">
@@ -217,6 +248,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
       <div class="fraco" id="setup-estado" style="margin-top:8px"></div></div>
     <div class="cartao troca" style="margin-bottom:16px"><div><h2>Aviso sonoro</h2><div class="fraco">Toca um som de descoberta quando um vigia acha um anúncio bom novo (com o app aberto).</div></div>
       <button class="acao leve" id="som"></button></div>
+    <div class="cartao troca" style="margin-bottom:16px"><div><h2>Só compra direta</h2><div class="fraco">Mercado, vigias e "O que comprar" mostram só anúncios com compra instantânea (o vendedor não precisa responder). Desligado, aparecem também os que dependem de combinar com o vendedor.</div></div>
+      <button class="acao leve" id="direta"></button></div>
     <div class="cartao troca"><div><h2>Análise com IA</h2><div class="fraco">Desligada, o app mostra só personagem, itens e preços, sem mandar nada para a IA.</div></div>
       <button class="acao leve" id="ia"></button></div>
     <div class="cartao troca" style="margin-top:16px"><div><h2>Navegador</h2><div class="fraco">Em qual navegador abrir esta janela e os links (como o site de troca). Vale na próxima vez que abrir o app.</div></div>
@@ -236,21 +269,33 @@ function el(tag, classe, texto){
   return e;
 }
 function encher(alvo, filhos){ $(alvo).replaceChildren(...filhos); }
+let ultimaLista = [];
 async function pedir(url, corpo){
   const r = await fetch(url, corpo ? {method:"POST", headers:{"X-Conselheiro":"1"}, body:JSON.stringify(corpo)} : {});
   const d = await r.json();
   if(!r.ok) throw new Error(d.erro || "falhou");
   return d;
 }
+function moverPilula(){
+  const b = document.querySelector("nav button.ativo"), p = $("#pilula");
+  if(!b || !p || !b.offsetWidth) return;
+  p.style.width = b.offsetWidth + "px"; p.style.height = b.offsetHeight + "px";
+  p.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+  requestAnimationFrame(() => p.classList.add("pronta"));
+}
+window.addEventListener("resize", moverPilula);
 function abrir(aba){
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("ativo", b.dataset.aba === aba));
+  moverPilula();
   document.querySelectorAll(".aba").forEach(s => s.classList.toggle("ativa", s.id === aba));
   $("main").scrollTop = 0;
   if(aba === "ajustes" && window.verLogin) verLogin();
   if(aba === "comprar") carregarComprar();
+  if(aba === "passivas") carregarPassivas();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => abrir(b.dataset.aba));
 
+let compraDireta = true;
 const n = v => Math.round(v).toLocaleString("pt-BR");
 const cor = {Fogo:"var(--fogo)", Gelo:"var(--gelo)", Raio:"var(--raio)"};
 
@@ -349,10 +394,13 @@ async function carregarBoneco(estagio){
   const atual = b.comparacao[0];
   encher("#estagio", b.estagios.map(nome => { const o = el("option", "", nome); o.selected = atual && nome === atual.estagio; return o; }));
   $("#info-estagio").textContent = atual ? "Guia: " + atual.estagio : "";
-  const chips = (lista, classe) => lista.map(s => el("span", "chip " + classe, s));
+  const lineage = new Set((b.lineage || []).map(s => s.toLowerCase()));
+  const chips = (lista, classe) => lista.map(s => { const c = el("span", "chip " + classe, s + (lineage.has(s.toLowerCase()) ? " ★" : ""));
+    if(lineage.has(s.toLowerCase())) c.title = "Suporte Lineage: só por drop ou compra, não se lapida de gema bruta"; return c; });
   encher("#faltas", atual && atual.faltas.length ? atual.faltas.map(f => {
     const li = el("li"); li.append(el("strong", "", f.skill + (f.nao_tem ? " — não encontrada" : "")), el("br"), ...chips(f.suportes, "falta")); return li; })
     : [el("li", "fraco", b.estagios.length ? "Nada faltando." : "Sem guia escolhido. Escolha um em Ajustes para comparar.")]);
+  if(atual && atual.faltas.some(f => f.suportes.some(s => lineage.has(s.toLowerCase())))) $("#faltas").append(el("li", "fraco", "★ = suporte Lineage: só por drop ou compra, não se lapida de gema bruta."));
   encher("#equipadas", b.gemas.map(g => {
     const li = el("li"); li.append(el("strong", "", g.nome), el("span", "fraco", "  nível " + g.nivel), el("br"), ...chips(g.suportes, "")); return li; }));
   desenharEquipamento(b);
@@ -378,7 +426,7 @@ function cartaoItem(c){
   decisoes.append(el("span", "fraco", "O que fiz: "));
   [["fiquei","Fiquei"],["destrui","Destruí"],["npc","Vendi NPC"],["mercado","Vendi mercado"]].forEach(([chave, nome]) => {
     const b = el("button", "acao leve pequeno", nome);
-    b.onclick = async () => { await pedir("/api/apagar", {arquivo: c.arquivo, decisao: chave}); assinatura = ""; atualizarEstado(); carregarHistorico(); };
+    b.onclick = async () => { await pedir("/api/apagar", {arquivo: c.arquivo, decisao: chave}); assinatura = ""; atualizarEstado(); };
     decisoes.append(b);
   });
   const comparacao = el("div"), valor = el("div", "resposta"); valor.hidden = true;
@@ -480,8 +528,8 @@ const atualizarAviso = () => $("#aviso-mercado").hidden = !(desejosProntos || vi
 
 function cartaoAnuncio(x, r){
   const caixa = el("div", "achado"), topo = el("div", "cabeca"), nome = el("div");
-  nome.append(el("strong", "", (x.novo ? "✨ NOVO · " : "") + x.nome), el("div", "preco", x.preco + (x.exaltados ? ` (≈ ${n(x.exaltados)} exalted)` : "")));
-  const botao = el("button", "acao leve", "Copiar mensagem");
+  nome.append(el("strong", "", (x.novo ? "✨ NOVO · " : "") + x.nome), el("div", "preco", x.preco + (x.exaltados ? ` (≈ ${n(x.exaltados)} exalted)` : "")), ...(x.taxa ? [el("div", "fraco", `+ taxa de ${n(x.taxa)} de ouro (cobrada pelo jogo)`)] : []));
+  const botao = el("button", "acao leve", "Copiar mensagem"); botao.hidden = !!x.direta;
   botao.onclick = async () => { try{ await navigator.clipboard.writeText(x.mensagem); botao.textContent = "Copiada! Cole no chat do jogo"; }catch(e){ botao.textContent = "Não consegui copiar"; } };
   const comprar = el("button", "acao", "Quero comprar"), guia = el("div", "resposta"); guia.hidden = true;
   comprar.onclick = () => {
@@ -489,12 +537,17 @@ function cartaoAnuncio(x, r){
     if(guia.childElementCount) return;
     const moeda = el("div", "moeda-levar");
     if(x.moeda_imagem){ const img = el("img"); img.src = x.moeda_imagem; img.alt = x.moeda; img.style.cssText = "width:44px;height:44px;vertical-align:middle;margin-right:8px"; moeda.append(img); }
-    moeda.append(el("strong", "", `Leve ${x.valor ?? "?"} ${x.moeda} no INVENTÁRIO`), el("span", "fraco", " (não no baú: a janela de troca só aceita o que está na mochila)"));
+    if(x.direta) moeda.append(el("strong", "", `Preço: ${x.valor ?? "?"} ${x.moeda}`), el("span", "fraco", " (tenha essa moeda com você; a tela de compra do jogo mostra de onde ela sai)"));
+    else moeda.append(el("strong", "", `Leve ${x.valor ?? "?"} ${x.moeda} no INVENTÁRIO`), el("span", "fraco", " (não no baú: a janela de troca só aceita o que está na mochila)"));
     guia.append(el("strong", "veredito", "Como comprar"), moeda,
-      el("div", "", `1. Deixe as moedas acima na mochila e fique com a mochila livre para o item.`),
-      el("div", "", `2. Abra o site de troca (link abaixo). Este item é o nº ${x.posicao} da lista, que está ordenada do mais barato.${x.online ? "" : " O vendedor está OFFLINE agora: escolha outro."}`),
-      el("div", "", `3. Clique em "Direct Whisper" nele (o login no site é seu). Aceite o convite para o grupo e vá ao esconderijo dele.`),
-      el("div", "", `4. Quando ele abrir a troca, CONFIRA o item e o preço na janela antes de aceitar.`));
+      el("div", "", x.direta ? `1. Fique com espaço livre na mochila para o item.` : `1. Deixe as moedas acima na mochila e fique com a mochila livre para o item.`),
+      el("div", "", `2. Abra o site de troca (link abaixo). Este item é o nº ${x.posicao} da lista, que está ordenada do mais barato.${x.online || x.direta ? "" : " O vendedor está OFFLINE agora: escolha outro."}`),
+      ...(x.direta ? [
+        el("div", "", `3. Este anúncio é de COMPRA DIRETA: o vendedor não precisa estar online nem responder. No jogo, abra o Painel de Mercado, escolha "Instant Buyout" e procure pelo item (ou use o botão de compra do anúncio no site).`),
+        el("div", "", `4. Confira o item e o preço na tela de confirmação antes de pagar. Tem também uma taxa em ouro, cobrada pelo jogo (o valor está no cartão do anúncio).`)]
+      : [
+        el("div", "", `3. Clique em "Direct Whisper" nele (o login no site é seu). Aceite o convite para o grupo e vá ao esconderijo dele.`),
+        el("div", "", `4. Quando ele abrir a troca, CONFIRA o item e o preço na janela antes de aceitar.`)]));
     const link = el("a", "", "Abrir este item no site de troca"); link.href = x.link || r.link || "#"; link.target = "_blank"; link.rel = "noreferrer";
     link.onclick = async e => {  // cai só nos itens deste vendedor, não na busca geral
       if(!x.conta) return;
@@ -506,6 +559,7 @@ function cartaoAnuncio(x, r){
     guia.append(link);
     const copiar = el("button", "acao leve", "Copiar mensagem ao vendedor");
     copiar.onclick = async () => { try{ await navigator.clipboard.writeText(x.mensagem); copiar.textContent = "Copiada!"; }catch(e){ copiar.textContent = "Não consegui copiar"; } };
+    copiar.hidden = !!x.direta;
     guia.append(el("div", "", ""), copiar);
     if(x.texto){
       const vesti = el("button", "acao leve", "Já comprei e vesti: Equipei este");
@@ -572,8 +626,151 @@ $("#form-desejo").onsubmit = async e => {
 };
 setInterval(carregarDesejos, 600000);
 
+function linhaPassiva(l){
+  const d = el("div", ""), ef = (l.efeitos || []).join("; ");
+  d.append(el("strong", l.marco === "chave" ? "sobe" : "", l.nome + (l.vezes > 1 ? ` ×${l.vezes}` : "")),
+    el("span", "fraco", (l.marco === "notavel" ? " · destaque" : l.marco === "chave" ? " · pedra-chave" : "") + (ef ? " · " + ef : "")));
+  return d;
+}
+const COR = {tem:"#58c46a", sobra:"#e08a3c", marca:"#4cc3ff", falta:"#ffd84a", vazio:"#3f3f46"};
+const arv = {nos:[], lig:[], porId:{}, x:0, y:0, k:0.03, pronto:false};
+function arvDesenhar(){
+  const c = $("#arv"), g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  if(c.width !== w * dpr || c.height !== h * dpr){ c.width = w * dpr; c.height = h * dpr; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const X = x => (x - arv.x) * arv.k + w / 2, Y = y => (y - arv.y) * arv.k + h / 2;
+  g.lineWidth = Math.max(1, arv.k * 12);
+  for(const [a, b] of arv.lig){
+    const A = arv.porId[a], B = arv.porId[b], ambos = (A.e === "t" || A.e === "m") && (B.e === "t" || B.e === "m");
+    g.strokeStyle = ambos ? "#6f8f5f" : "#2c2822"; g.beginPath(); g.moveTo(X(A.x), Y(A.y)); g.lineTo(X(B.x), Y(B.y)); g.stroke();
+  }
+  for(const n of arv.nos){
+    if(n.inicio) continue;
+    const px = X(n.x), py = Y(n.y); if(px < -20 || py < -20 || px > w + 20 || py > h + 20) continue;
+    const base = n.tipo === "chave" ? 75 : n.tipo === "notavel" ? 52 : n.tipo === "a" ? 20 : 30;
+    const r = Math.max(n.guia && !n.e ? 3.5 : 2.2, base * arv.k);
+    const cor = n.e === "t" ? (n.guia ? COR.tem : COR.sobra) : n.e === "m" ? COR.marca : n.guia ? COR.falta : COR.vazio;
+    g.beginPath(); g.arc(px, py, r, 0, 7); g.fillStyle = cor; g.fill();
+    if(n.e === "m" && n.guia){ g.lineWidth = 2; g.strokeStyle = COR.falta; g.stroke(); }
+    else if(n.guia && !n.e){ g.lineWidth = 2; g.strokeStyle = "#fff6c2"; g.beginPath(); g.arc(px, py, r + 2.5, 0, 7); g.stroke(); }
+    else if(n.tipo === "chave" || n.tipo === "notavel"){ g.lineWidth = 1.5; g.strokeStyle = "#d9cfb8"; g.beginPath(); g.arc(px, py, r + 2, 0, 7); g.stroke(); }
+  }
+}
+function arvResumo(){
+  const falta = arv.nos.filter(n => n.guia && !n.e).length, marc = arv.nos.filter(n => n.e === "m").length;
+  $("#arv-resumo").textContent = `${arv.nos.filter(n => n.e === "t").length} no Path of Building · ${marc} marcadas por você · ${falta} do guia ainda faltam`;
+}
+function arvEnquadrar(lista){
+  if(!lista.length) lista = arv.nos;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  lista.forEach(n => { x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); });
+  const c = $("#arv"); arv.x = (x0 + x1) / 2; arv.y = (y0 + y1) / 2;
+  arv.k = Math.min(c.clientWidth / (x1 - x0 + 800), c.clientHeight / (y1 - y0 + 800)); arvDesenhar();
+}
+function arvAcharNo(mx, my){
+  const c = $("#arv"), w = c.clientWidth, h = c.clientHeight; let melhor = null, dmin = 1e9;
+  for(const n of arv.nos){ if(n.inicio) continue;
+    const dx = (n.x - arv.x) * arv.k + w / 2 - mx, dy = (n.y - arv.y) * arv.k + h / 2 - my, d = dx * dx + dy * dy;
+    if(d < dmin){ dmin = d; melhor = n; } }
+  return dmin < 14 * 14 ? melhor : null;
+}
+async function carregarArvore(){
+  const sel = $("#passivas-estagio");
+  const d = await pedir("/api/passivas_desenho" + (sel.value ? "?estagio=" + encodeURIComponent(sel.value) : ""));
+  const primeira = !arv.pronto; arv.pronto = true;
+  arv.nos = d.nos.map(([id, x, y, nome, tipo, efeito, e, guia, inicio, asc]) => ({id, x, y, nome, tipo, efeito, e, guia: !!guia, inicio: !!inicio, asc: !!asc}));
+  arv.porId = {}; arv.nos.forEach(n => arv.porId[n.id] = n); arv.lig = d.ligacoes;
+  arvResumo();
+  if(primeira) arvEnquadrar(arv.nos.filter(n => n.e === "t" && !n.asc)); else arvDesenhar();
+}
+(function(){
+  const c = $("#arv"); let arrasto = null, moveu = false;
+  c.onmousedown = e => { arrasto = {x: e.clientX, y: e.clientY}; moveu = false; c.style.cursor = "grabbing"; };
+  window.addEventListener("mouseup", () => { arrasto = null; c.style.cursor = "grab"; });
+  c.onmousemove = e => {
+    const r = c.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if(arrasto){
+      const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+      if(Math.abs(dx) + Math.abs(dy) > 3) moveu = true;
+      arv.x -= dx / arv.k; arv.y -= dy / arv.k; arrasto = {x: e.clientX, y: e.clientY}; arvDesenhar(); return;
+    }
+    const n = arvAcharNo(mx, my), dica = $("#arv-dica");
+    if(!n){ dica.style.display = "none"; return; }
+    dica.replaceChildren(el("strong", "", n.nome), el("div", "fraco", n.efeito || ""),
+      el("div", n.e === "t" ? "sobe" : "fraco", n.e === "t" ? (n.guia ? "Você tem · está no guia" : "Você tem · o guia não pede") : n.e === "m" ? "Marcada por você (clique para desmarcar)" : n.guia ? "O guia pede e você ainda não tem (clique para marcar que pegou)" : "Clique para marcar que pegou"));
+    dica.style.display = "block"; dica.style.left = Math.min(mx + 14, c.clientWidth - 330) + "px"; dica.style.top = (my + 14) + "px";
+  };
+  c.onmouseleave = () => { $("#arv-dica").style.display = "none"; };
+  c.onwheel = e => {
+    e.preventDefault();
+    const r = c.getBoundingClientRect(), mx = e.clientX - r.left - c.clientWidth / 2, my = e.clientY - r.top - c.clientHeight / 2;
+    const f = e.deltaY < 0 ? 1.2 : 1 / 1.2, nk = Math.min(0.6, Math.max(0.012, arv.k * f));
+    arv.x += mx / arv.k - mx / nk; arv.y += my / arv.k - my / nk; arv.k = nk; arvDesenhar();
+  };
+  c.onclick = async e => {
+    if(moveu) return;
+    const r = c.getBoundingClientRect(), n = arvAcharNo(e.clientX - r.left, e.clientY - r.top);
+    if(!n || n.e === "t") return;  // o que já veio do Path of Building não se desmarca aqui
+    try{ await pedir("/api/passivas_marcar", {no: n.id}); }catch(err){ return; }
+    n.e = n.e === "m" ? "" : "m"; arvResumo(); arvDesenhar();
+  };
+  $("#arv-minha").onclick = () => arvEnquadrar(arv.nos.filter(n => n.e === "t" && !n.asc));
+  $("#arv-asc").onclick = () => arvEnquadrar(arv.nos.filter(n => n.asc));
+  $("#arv-tudo").onclick = () => arvEnquadrar(arv.nos);
+  window.addEventListener("resize", () => { if($("#passivas").classList.contains("ativa")) arvDesenhar(); });
+  const leg = [[COR.tem, "você tem e o guia pede"], [COR.sobra, "você tem e o guia não pede"], [COR.falta, "o guia pede e falta (contorno claro)"], [COR.marca, "marcada por você"], [COR.vazio, "livre"]];
+  $("#arv-legenda").replaceChildren(...leg.map(([cor, t]) => { const s = el("span", "", ""); const b = el("span", "", "● "); b.style.color = cor; s.append(b, t); return s; }));
+})();
+
+async function carregarPassivas(){
+  carregarArvore().catch(() => {});
+  let d;
+  const sel = $("#passivas-estagio");
+  try{ d = await pedir("/api/passivas" + (sel.value ? "?estagio=" + encodeURIComponent(sel.value) : "")); }catch(e){ return encher("#passivas-corpo", [el("div", "desce", e.message)]); }
+  if(!sel.options.length){
+    (d.estagios || []).forEach(e => sel.append(new Option(e, e)));
+    if(d.comparacao && d.comparacao[0]) sel.value = d.estagios.find(e => e === d.comparacao[0].estagio) || "";
+    sel.onchange = () => { carregarPassivas(); };
+  }
+  $("#passivas-idade").textContent = d.horas != null ? `(salvo no Path of Building há ${d.horas < 1 ? Math.round(d.horas * 60) + " min" : Math.round(d.horas) + " h"})` : "";
+  if(d.erro) return encher("#passivas-corpo", [el("div", "desce", d.erro)]);
+  encher("#passivas-corpo", (d.comparacao || []).map(c => {
+    const caixa = el("div", "cartao"); caixa.style.marginBottom = "16px";
+    caixa.append(el("h2", "", c.estagio),
+      el("div", "fraco", `Você tem ${c.tem} das ${c.total} passivas do guia (${d.gastos} pontos gastos, contando os de atributo). Faltam ${c.faltam_total} passivas e ${c.atributos} pontos de atributo (o guia não diz qual atributo). Os nomes ficam em inglês, como no Path of Building.`));
+    if(c.sem_nome) caixa.append(el("div", "fraco", `${c.sem_nome} passivas do guia são novas demais para eu dar o nome; elas não entram na conta.`));
+    caixa.append(el("h3", "", "Pegar primeiro (defesa antes de dano; fora isso, a ordem do guia)"));
+    (c.faltam.length ? c.faltam.map(linhaPassiva) : [el("div", "sobe", "Nada falta neste estágio.")]).forEach(x => caixa.append(x));
+    if(c.proximo && (c.proximo.faltam.length || c.proximo.atributos)){
+      caixa.append(el("h3", "", `Depois (o que entra em ${c.proximo.estagio})`));
+      c.proximo.faltam.forEach(l => caixa.append(linhaPassiva(l)));
+      if(c.proximo.atributos) caixa.append(el("div", "fraco", `+ ${c.proximo.atributos} pontos de atributo`));
+    }
+    if(c.sobrando.length){
+      caixa.append(el("h3", "", "Você tem e o guia não tem (dá para trocar quando reespecializar)"));
+      c.sobrando.forEach(l => caixa.append(linhaPassiva(l)));
+    }
+    return caixa;
+  }));
+}
+
 let comprarTimer = null;
+async function carregarRunas(){
+  try{
+    const r = await pedir("/api/runas");
+    if(!r.sugestoes.length) return encher("#comprar-runas", [el("div", "fraco", r.aviso || "Nenhuma runa resolve o que falta.")]);
+    const falta = Object.entries(r.faltam).map(([k, v]) => `${k.toLowerCase()} ${n(v)}%`).join(", ");
+    const partes = [el("div", "", `Faltam ${falta} para fechar 75%. Dá para resolver sem trocar peça:`)];
+    r.sugestoes.forEach(s => partes.push(el("div", "", `• ${s.runa} no ${s.lugar} (${s.item}): ${s.efeito}, ≈ ${n(s.preco)} exalted` + (s.precisa_abrir ? " — precisa abrir um encaixe" : ""))));
+    if(r.orbs) partes.push(el("div", "fraco", `Abrir encaixe: ${r.orbs} × Artificer's Orb` + (r.orb ? ` (≈ ${n(r.orb)} exalted cada)` : "") + ". Regra de encaixes segundo a comunidade: confira no jogo antes de gastar."));
+    if(r.total != null) partes.push(el("strong", "veredito", `Custo total ≈ ${n(r.total)} exalted`));
+    if(Object.keys(r.ainda_faltam || {}).length) partes.push(el("div", "alerta", "Só isso não fecha tudo; ainda faltaria: " + Object.entries(r.ainda_faltam).map(([k, v]) => `${k.toLowerCase()} ${n(v)}%`).join(", ") + "."));
+    encher("#comprar-runas", partes);
+  }catch(e){ encher("#comprar-runas", [el("div", "fraco", "Não consegui conferir agora: " + e.message)]); }
+}
 async function carregarComprar(){
+  carregarRunas();
   clearTimeout(comprarTimer);
   let d;
   try{ d = await pedir("/api/comprar"); }catch(e){ return encher("#comprar-itens", [el("div", "desce", e.message)]); }
@@ -589,7 +786,7 @@ async function carregarComprar(){
     const c = cartaoAnuncio(x, {nivel_boneco: nivel, link: x.link}); c.prepend(el("div", "fraco", "Para o lugar: " + x.lugar)); return c; })
     : [el("div", "fraco", d.calculando ? info + " (leva alguns minutos na primeira vez)" : d.erro || "Nada melhor que o que você já usa foi encontrado agora.")]);
   encher("#comprar-gemas", d.gemas && d.gemas.length ? d.gemas.map(g => {
-    const l = el("div", ""); l.append(el("strong", "", g.nome), el("span", "fraco", ` (${g.tipo}) · ` + (g.exaltados == null ? "sem preço aqui (costuma ser barata)" : "≈ " + n(g.exaltados) + " exalted"))); return l; })
+    const l = el("div", ""); l.append(el("strong", "", g.nome), el("span", "fraco", ` (${g.lineage ? "suporte Lineage" : g.tipo}) · ` + (g.exaltados == null ? "sem preço aqui (costuma ser barata)" : "≈ " + n(g.exaltados) + " exalted") + (g.lineage ? " · só por drop ou compra: não se lapida de gema bruta" : ""))); return l; })
     : [el("div", "fraco", d.calculando ? info : "Nenhuma gema faltando para o guia.")]);
   if(d.calculando || !d.feito_em) comprarTimer = setTimeout(carregarComprar, d.espera > 0 ? 30000 : 4000);
 }
@@ -670,12 +867,14 @@ async function atualizarEstado(){
   $("#ligar").textContent = d.captura ? "Desligar captura" : "Ligar captura";
   somLigado = d.som;
   if(document.activeElement !== $("#navegador")) $("#navegador").value = d.navegador;
+  compraDireta = d.compra_direta;
+  $("#direta").textContent = d.compra_direta ? "Ligado · desligar" : "Desligado · ligar";
   $("#som").textContent = d.som ? "Ligado · desligar" : "Desligado · ligar";
   $("#ia").textContent = d.ia ? "Ligada · desligar" : "Desligada · ligar";
   document.querySelector('nav [data-aba="perguntar"]').hidden = !d.ia;
   const nova = JSON.stringify([d.ia, d.capturas.map(c => c.arquivo)]);
   if(nova !== assinatura){  // só redesenha quando chega item novo, para não apagar respostas
-    assinatura = nova;
+    assinatura = nova; ultimaLista = d.capturas;
     encher("#itens", d.capturas.length ? d.capturas.map(cartaoItem)
       : [el("div", "cartao vazio", "Nada por aqui ainda. Ligue a captura e copie um item no jogo.")]);
   }
@@ -712,15 +911,8 @@ document.addEventListener("click", e => {
   e.preventDefault();
   pedir("/api/abrir_link", {url: a.href}).catch(() => window.open(a.href, "_blank"));
 });
+$("#direta").onclick = async () => { await pedir("/api/config", {compra_direta: !compraDireta}); atualizarEstado(); };
 $("#som").onclick = async () => { await pedir("/api/config", {som: !somLigado}); atualizarEstado(); };
-const NOMES_DECISAO = {fiquei: "Fiquei", destrui: "Destruí", npc: "Vendi NPC", mercado: "Vendi mercado"};
-async function carregarHistorico(){
-  try{ const r = await (await fetch("/api/historico")).json();
-    encher("#historico", r.itens.length ? r.itens.map(h => el("div", "", `${h.quando} · ${h.item} → ${NOMES_DECISAO[h.decisao] || h.decisao}`))
-      : [el("div", "", "Ainda nada. Use os botões \"O que fiz\" nos itens.")]);
-  }catch(x){}
-}
-carregarHistorico();
 async function conferirVersao(){
   try{
     const v = await (await fetch("/api/versao")).json();
@@ -757,6 +949,26 @@ $("#apagar-todos").onclick = async () => {
   if(!confirm("Apagar todos os itens e prints desta lista? Não dá para desfazer.")) return;
   await pedir("/api/apagar", {todas: true}); assinatura = ""; atualizarEstado();
 };
+$("#triar").onclick = async e => {
+  const botao = e.target, lista = (ultimaLista || []).filter(c => !c.imagem && !c.portugues);
+  if(!lista.length) return encher("#triagem", [el("div", "cartao vazio", "Nenhum item de texto na lista para triar.")]);
+  botao.disabled = true;
+  const tabela = el("table", "tabela"), caixa = el("div", "cartao"), estado = el("div", "fraco");
+  caixa.append(estado, tabela); encher("#triagem", [caixa]);
+  let i = 0;
+  for(const c of lista){
+    estado.textContent = `Avaliando ${++i} de ${lista.length}… (itens raros demoram uns 10 segundos)`;
+    let r;
+    try{ r = await pedir("/api/triar", {captura: c.arquivo}); }catch(x){ r = {titulo: c.titulo, veredito: "?", motivo: x.message, preco: ""}; }
+    const tr = el("tr");
+    tr.append(el("td", "", r.titulo), el("td", "", ""), el("td", "fraco", r.motivo));
+    if(r.uso) tr.children[2].append(el("div", "", "Serve para: " + r.uso));
+    tr.children[1].append(el("strong", "", r.veredito));
+    tabela.append(tr);
+  }
+  estado.textContent = `Pronto: ${lista.length} itens. Depois de decidir, use os botões "O que fiz" em cada item abaixo.`;
+  botao.disabled = false;
+};
 $("#ia").onclick = async () => { await pedir("/api/config", {ia: !iaLigada}); atualizarEstado(); };
 
 $("#form-preco").onsubmit = async e => {
@@ -769,7 +981,23 @@ $("#form-preco").onsubmit = async e => {
     const ul = el("ul", "lista cartao");
     lista.forEach(x => { const li = el("li");
       const preco = x.divinos >= 1 ? `${x.divinos.toFixed(2)} divine` : `${x.exaltados.toFixed(x.exaltados < 10 ? 2 : 0)} exalted`;
-      li.append(el("strong", "", x.nome + " — " + preco), el("div", "fraco", x.detalhe.replace(/^ /, ""))); ul.append(li); });
+      li.append(el("strong", "", x.nome + " — " + preco + " (poe.ninja)"), el("div", "fraco", x.detalhe.replace(/^ /, "")));
+      if(x.unico){
+        const saida = el("div", "fraco"), b = el("button", "", "Ver preço no site de troca");
+        b.onclick = async () => {
+          b.disabled = true; saida.textContent = "Consultando o site de troca…";
+          try{
+            const t = await pedir("/api/preco_troca?q=" + encodeURIComponent(x.nome) + (x.base ? "&base=" + encodeURIComponent(x.base) : ""));
+            if(t.erro){ saida.textContent = t.erro; b.disabled = false; return; }
+            saida.textContent = t.minimo === undefined ? `Site de troca: nenhum anúncio online (${t.total}).`
+              : `Site de troca (${t.total} anúncios): mais baratos ${t.baratos.join(" · ")} · mediana dos ${t.amostra} primeiros ≈ ${n(t.mediana)} exalted. O preço varia com os mods do item.`;
+            saida.append(" ", Object.assign(el("a", "", "abrir no site"), {href: t.link, target: "_blank"}));
+            b.remove();
+          }catch(e){ saida.textContent = "Não deu certo: " + e.message; b.disabled = false; }
+        };
+        li.append(b, saida);
+      }
+      ul.append(li); });
     encher("#resultado", [el("div", "fraco", `Liga ${d.liga} · 1 divine = ${n(d.cambio)} exalted`), ul]);
   }catch(x){ encher("#resultado", [el("div", "erro", "Não deu certo: " + x.message)]); }
 };
@@ -785,6 +1013,7 @@ $("#form-ia").onsubmit = e => {
 };
 $("#texto").onkeydown = e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("#form-ia").requestSubmit(); } };
 
+moverPilula(); window.addEventListener("load", moverPilula);
 carregarSetup(); atualizarEstado().then(() => carregarBoneco()).then(carregarDesejos).then(carregarVigias).then(carregarOportunidades);
 setInterval(atualizarEstado, 4000);
 </script>

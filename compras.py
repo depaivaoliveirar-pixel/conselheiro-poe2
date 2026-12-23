@@ -41,10 +41,12 @@ def gemas_que_faltam(b):
     except Exception:
         achados = {}
     saida = []
+    lineage = preco.nomes_lineage()
     for nome, tipo in vistos:
         lista = [x for x in achados.get(nome, []) if x["nome"].lower() == nome.lower()]
         melhor = min(lista, key=lambda x: x["exaltados"]) if lista else None
-        saida.append({"nome": nome, "tipo": tipo, "exaltados": melhor["exaltados"] if melhor else None})
+        saida.append({"nome": nome, "tipo": tipo, "exaltados": melhor["exaltados"] if melhor else None,
+                      "lineage": nome.lower() in lineage})
     saida.sort(key=lambda x: (x["exaltados"] is None, x["exaltados"] or 0))
     return saida
 

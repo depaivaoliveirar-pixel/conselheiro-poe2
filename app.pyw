@@ -27,7 +27,10 @@ import imagens  # noqa: E402
 import mercado  # noqa: E402
 import atualizador  # noqa: E402
 import compras  # noqa: E402
+import passivas  # noqa: E402
 import raros  # noqa: E402
+import runas  # noqa: E402
+import triagem  # noqa: E402
 import oportunidades  # noqa: E402
 import preco  # noqa: E402
 from pob_motor import motor  # noqa: E402
@@ -38,7 +41,6 @@ ENDERECO = f"http://127.0.0.1:{PORTA}/"
 CAPTURAS = os.path.join(AQUI, "capturas")
 CONFIG = os.path.join(AQUI, "config.json")
 VIGIAS = os.path.join(AQUI, "vigias.json")  # pessoal: não vai no pacote dos amigos
-HISTORICO = os.path.join(AQUI, "historico.json")  # pessoal: não vai no pacote dos amigos
 DESEJOS = os.path.join(AQUI, "desejos.json")  # pessoal: não vai no pacote dos amigos
 INSTRUCOES = ("Sua resposta aparece na janela de um app de jogo: português simples e curto, no máximo 6 linhas, "
               "sem tabelas, sem títulos e sem caminhos de arquivo. A PRIMEIRA linha é só o veredito, em maiúsculas, "
@@ -55,7 +57,7 @@ ia_ocupada = threading.Lock()
 
 
 def config():
-    padrao = {"ia": True, "som": True, "navegador": "padrao"}
+    padrao = {"ia": True, "som": True, "navegador": "padrao", "compra_direta": True}
     try:
         with open(CONFIG, encoding="utf-8") as f:
             return {**padrao, **json.load(f)}
@@ -387,31 +389,9 @@ def entrar_na_conta():
     subprocess.Popen([voz.CLAUDE, "auth", "login"], creationflags=0x00000010)  # janela própria
 
 
-DECISOES = {"fiquei": "Fiquei com ele", "destrui": "Destruí", "npc": "Vendi no NPC", "mercado": "Vendi no mercado"}
-
-
-def ler_historico():
-    try:
-        with open(HISTORICO, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return []
-
-
-def registrar_decisao(arquivo, decisao):
-    """Guarda o que o jogador fez com o item (só uma linha curta no histórico pessoal)."""
-    titulo = next((c.get("titulo", "Item") for c in ler_capturas(1000) if c["arquivo"] == os.path.basename(arquivo or "")), "Item")
-    if titulo == "Item" and str(arquivo).endswith(".png"):
-        titulo = "Print da tela"
-    lista = ler_historico()
-    lista.append({"quando": time.strftime("%Y-%m-%d %H:%M"), "item": titulo, "decisao": decisao, "personagem": build_atual()})
-    with open(HISTORICO, "w", encoding="utf-8") as f:
-        json.dump(lista[-300:], f, ensure_ascii=False, indent=1)
 
 
 def apagar_capturas(arquivo, todas, decisao=None):
-    if decisao in DECISOES and not todas:
-        registrar_decisao(arquivo, decisao)
     apagados = 0
     nomes = [os.path.basename(c["arquivo"]) for c in ler_capturas(1000)] if todas else [os.path.basename(arquivo or "")]
     for nome in nomes:
@@ -420,15 +400,6 @@ def apagar_capturas(arquivo, todas, decisao=None):
             os.remove(caminho)
             apagados += 1
     return apagados
-
-
-def contexto_historico():
-    """Resumo das últimas decisões, para a IA não repetir conselho que o jogador já seguiu."""
-    ultimas = [h for h in ler_historico() if h.get("personagem") == build_atual()][-12:]
-    if not ultimas:
-        return ""
-    return "\n\nO que já fiz com itens recentes (use só como contexto):\n" + "\n".join(
-        f"- {h['item']}: {DECISOES.get(h['decisao'], h['decisao'])}" for h in ultimas)
 
 
 def texto_estimativa(item_texto):
@@ -454,7 +425,7 @@ def perguntar_ia(texto, arquivo):
                 conteudo = f.read()
             texto += "\n\nTexto do item:\n" + conteudo + texto_estimativa(conteudo)
             anexo = None
-    return voz.perguntar(texto + contexto_historico(), anexo, INSTRUCOES)
+    return voz.perguntar(texto, anexo, INSTRUCOES)
 
 
 class Pedidos(BaseHTTPRequestHandler):
@@ -492,12 +463,13 @@ class Pedidos(BaseHTTPRequestHandler):
                 atualizar()
                 b = boneco.coletar(q.get("estagio") or None)
                 b["prioridades"] = prioridades(b)
+                b["lineage"] = sorted(preco.nomes_lineage())
                 imagens.ilustrar(b)
                 self.responder(b)
             elif url.path == "/api/setup":
                 self.responder(situacao_setup())
             elif url.path == "/api/estado":
-                self.responder({"ia": config()["ia"], "som": config()["som"], "navegador": config()["navegador"], "captura": captura_ligada(), "capturas": ler_capturas(), "pob_salvo": pob_salvo_em()})
+                self.responder({"ia": config()["ia"], "som": config()["som"], "navegador": config()["navegador"], "compra_direta": config()["compra_direta"], "captura": captura_ligada(), "capturas": ler_capturas(), "pob_salvo": pob_salvo_em()})
             elif url.path == "/api/desejos":
                 self.responder(desejos_com_preco())
             elif url.path == "/api/oportunidades":
@@ -509,17 +481,26 @@ class Pedidos(BaseHTTPRequestHandler):
                                            for v in ler_vigias()]})
             elif url.path == "/api/preco" and q.get("q"):
                 self.responder(preco.consultar([q["q"]]))
+            elif url.path == "/api/runas":
+                self.responder(runas.sugerir())
+            elif url.path == "/api/preco_troca" and q.get("q"):
+                try:
+                    self.responder(raros.preco_troca(q["q"], q.get("base") or None))
+                except RuntimeError as erro:
+                    self.responder({"erro": str(erro)})
             elif url.path == "/api/preco_raro":
                 nome = os.path.basename(q.get("n", ""))
                 with open(os.path.join(CAPTURAS, nome), encoding="utf-8", errors="replace") as f:
                     self.responder(raros.estimar(f.read()))
+            elif url.path == "/api/passivas":
+                self.responder(passivas.coletar(q.get("estagio") or None))
+            elif url.path == "/api/passivas_desenho":
+                self.responder(passivas.desenho(q.get("estagio") or None))
             elif url.path == "/api/comprar":
                 compras.atualizar()
                 self.responder(compras.ler())
             elif url.path == "/api/versao":
                 self.responder(atualizador.conferir())
-            elif url.path == "/api/historico":
-                self.responder({"itens": ler_historico()[-30:][::-1]})
             elif url.path == "/api/login":
                 self.responder({"logado": status_login()})
             elif url.path == "/api/imagem":
@@ -538,11 +519,14 @@ class Pedidos(BaseHTTPRequestHandler):
         try:
             dados = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 20000)) or b"{}")
             if self.path == "/api/config":
-                novo = {**config(), **{k: bool(v) for k, v in dados.items() if k in ("ia", "som")}}
+                novo = {**config(), **{k: bool(v) for k, v in dados.items() if k in ("ia", "som", "compra_direta")}}
                 if dados.get("navegador") in ("padrao", "edge", "chrome"):
                     novo["navegador"] = dados["navegador"]
+                mudou = novo.get("compra_direta") != config().get("compra_direta")
                 with open(CONFIG, "w", encoding="utf-8") as f:
                     json.dump(novo, f)
+                if mudou:  # as listas de compra foram feitas com o outro filtro: refaz na próxima visita
+                    compras.estado["assinatura"], compras.estado["feito_em"] = "refazer", 0
                 self.responder({"ok": True})
             elif self.path == "/api/comprar_refazer":
                 compras.atualizar(forcar=True)
@@ -563,6 +547,8 @@ class Pedidos(BaseHTTPRequestHandler):
                 self.responder({"ok": True})
             elif self.path == "/api/equipei_comprado":
                 self.responder(marcar_comprado(str(dados.get("texto", ""))[:6000], str(dados.get("lugar", ""))))
+            elif self.path == "/api/passivas_marcar":
+                self.responder({"marcas": passivas.alternar_marca(boneco.coletar()["nome"], dados["no"])})
             elif self.path == "/api/equipei":
                 if dados.get("desfazer"):
                     todos = boneco.ler_equipado()
@@ -604,6 +590,13 @@ class Pedidos(BaseHTTPRequestHandler):
                 self.responder({"ok": True})
             elif self.path == "/api/mercado":
                 self.responder(mercado.procurar(str(dados.get("lugar", ""))))
+            elif self.path == "/api/triar":
+                with open(os.path.join(CAPTURAS, os.path.basename(str(dados.get("captura", "")))), encoding="utf-8", errors="replace") as f:
+                    texto_item = f.read()
+                try:
+                    self.responder(triagem.triar(texto_item, lambda t: comparar_item(t, None)))
+                except Exception as erro:
+                    self.responder({"titulo": "Item", "veredito": "?", "motivo": "Não consegui avaliar: %s" % erro, "preco": ""})
             elif self.path == "/api/comparar":
                 self.responder(comparar_item(str(dados.get("texto", ""))[:8000], dados.get("captura")))
             elif self.path == "/api/perguntar":

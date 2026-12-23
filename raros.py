@@ -151,6 +151,35 @@ def estimar(texto):
     return r
 
 
+cache_troca = {}  # (nome, base) -> (hora, resultado)
+
+
+def preco_troca(nome, base=None):
+    """Preço de um ÚNICO pelos anúncios online do site de troca: os mais baratos e a mediana dos 10 primeiros."""
+    chave = (nome, base)
+    guardado = cache_troca.get(chave)
+    if guardado and time.time() - guardado[0] < 600:
+        return guardado[1]
+    with mercado.trava:
+        liga = preco.liga()
+        consulta = {"query": {"status": {"option": "online"}, "name": nome, "stats": [{"type": "and", "filters": []}]},
+                    "sort": {"price": "asc"}}
+        if base:
+            consulta["query"]["type"] = base
+        busca = mercado.pedir(mercado.API + "search/poe2/" + urllib.parse.quote(liga), consulta)
+        link = mercado.SITE + urllib.parse.quote(liga) + "/" + busca["id"]
+        ids = busca["result"][:10]
+        anuncios = mercado.pedir(mercado.API + "fetch/" + ",".join(ids) + "?query=" + busca["id"])["result"] if ids else []
+        valores = em_exaltados(anuncios) if anuncios else []
+    r = {"nome": nome, "total": busca.get("total", 0), "link": link}
+    if valores:
+        precos = sorted(v[0] for v in valores)
+        r.update(baratos=[v[1] for v in sorted(valores)[:5]], minimo=round(precos[0], 1),
+                 mediana=round(statistics.median(precos), 1), amostra=len(precos))
+    cache_troca[chave] = (time.time(), r)
+    return r
+
+
 if __name__ == "__main__":
     import sys
     print(json.dumps(estimar(open(sys.argv[1], encoding="utf-8").read()), ensure_ascii=False, indent=1))

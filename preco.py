@@ -51,6 +51,15 @@ def categoria(nome_liga, tipo, caminho):
     return dados
 
 
+def nomes_lineage():
+    """Nomes dos suportes Lineage (não saem de gema bruta: só por drop ou compra)."""
+    try:
+        d = categoria(liga(), "LineageSupportGems", "exchange/current/overview")
+    except (OSError, ValueError):
+        return set()
+    return {i["name"].lower() for i in d["core"].get("items", []) + d.get("items", [])}
+
+
 def consultar(buscas):
     """{liga, cambio, achados: {busca: [{nome, detalhe, exaltados, divinos}]}, falhas}."""
     nome_liga = liga()
@@ -78,7 +87,8 @@ def consultar(buscas):
                             extra += f" — {linha['listingCount']} anúncios"
                         onda = linha.get("sparkLine") or linha.get("sparkline") or {}
                         achados[b].append({"nome": nome, "detalhe": extra, "exaltados": valor * exaltados,
-                                           "divinos": valor, "tendencia": onda.get("totalChange")})
+                                           "divinos": valor, "tendencia": onda.get("totalChange"),
+                                           "unico": tipo in UNICOS, "base": linha.get("baseType")})
     for lista in achados.values():  # nome exato primeiro
         lista.sort(key=lambda x: (x["nome"].lower() not in [b.lower() for b in buscas], x["nome"], x["detalhe"]))
         del lista[8:]
