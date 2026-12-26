@@ -22,6 +22,9 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 if sys.stderr is None:  # pythonw não tem janela: erros vão para voz.log
     sys.stdout = sys.stderr = open(os.path.join(AQUI, "voz.log"), "a", encoding="utf-8", buffering=1)
 
+sys.path.insert(0, AQUI)
+import memoria  # noqa: E402
+
 captura = SourceFileLoader("captura", os.path.join(AQUI, "captura.pyw")).load_module()
 
 CLAUDE = os.path.join(os.environ["APPDATA"], "npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe")
@@ -67,7 +70,7 @@ def perguntar(pergunta, imagem, instrucoes=INSTRUCOES):
                   "aberta, é dele que estou falando.)")
     comando = [CLAUDE, "-p", "--output-format", "json", "--model", "sonnet", "--strict-mcp-config",
                "--setting-sources", "project,local", "--permission-mode", "default",
-               "--append-system-prompt", instrucoes, "--allowedTools", *PERMITIDO]
+               "--append-system-prompt", instrucoes + memoria.instrucoes(), "--allowedTools", *PERMITIDO]
     if sessao["id"]:
         comando += ["--resume", sessao["id"]]
     r = subprocess.run(comando, input=texto, capture_output=True, encoding="utf-8", errors="replace",
@@ -97,7 +100,9 @@ def responder(modelo, imagem):
         if not pergunta:
             falar("Não ouvi nada. Confira o microfone.")
             return
-        resposta = perguntar(pergunta, imagem)
+        resposta, conflito = memoria.processar(perguntar(pergunta, imagem), pergunta)
+        if conflito and "?" not in resposta:
+            resposta += f" Está anotado: {conflito['antiga']}. Troco?"
         with open(CONVERSAS, "a", encoding="utf-8") as f:
             f.write(f"**{time.strftime('%d/%m %H:%M')} — você:** {pergunta}\n\n**Claude:** {resposta}\n\n")
         falar(resposta)
@@ -178,6 +183,6 @@ def main():
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--teste":
         sys.stdout.reconfigure(encoding="utf-8")
-        print(perguntar(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
+        print(memoria.processar(perguntar(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None), sys.argv[2])[0])
     else:
         main()

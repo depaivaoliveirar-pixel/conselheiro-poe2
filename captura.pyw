@@ -1,21 +1,27 @@
 """Salva em capturas/ o item que VOCÊ copiou no PoE2 (Ctrl+C) e prints (F9).
+F8 em cima de um item: copia e mostra o veredito por cima do jogo.
 
 Regras seguidas (API/termos da GGG): não lê memória nem arquivos do jogo, não
-aperta tecla nem clica por você, e lê a área de transferência/tela uma única vez
-por tecla apertada manualmente. Teclas simuladas por outros programas são ignoradas.
+clica, e lê a área de transferência/tela uma única vez por tecla apertada
+manualmente. A única tecla mandada ao jogo é um Ctrl+C por aperto de F8 (uma
+tecla sua, uma ação); nunca sozinho, por tempo ou pela tela.
+Teclas simuladas por outros programas são ignoradas.
 
 Sair: Ctrl+Alt+F9, ou dê dois cliques em parar.bat.
 """
 import ctypes
 import os
 import struct
+import subprocess
+import sys
 import threading
 import time
 import winsound
 import zlib
 from ctypes import wintypes as w
 
-PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capturas")
+AQUI = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.path.join(AQUI, "capturas")
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -69,7 +75,11 @@ CreateMutexW = _api(kernel32, "CreateMutexW", w.HANDLE, ctypes.c_void_p, w.BOOL,
 GetModuleHandleW = _api(kernel32, "GetModuleHandleW", w.HMODULE, w.LPCWSTR)
 
 VK_SHIFT, VK_CONTROL, VK_ALT, VK_C, VK_F9 = 0x10, 0x11, 0x12, 0x43, 0x78
+VK_F8 = 0x77
 segurando = set()
+MapVirtualKeyW = _api(user32, "MapVirtualKeyW", w.UINT, w.UINT, w.UINT)
+keybd_event = _api(user32, "keybd_event", None, w.BYTE, w.BYTE, w.DWORD, ctypes.c_size_t)
+janelinha = None  # veredito na tela
 
 
 def apertada(vk):
@@ -123,13 +133,29 @@ def salvar_item(sequencia_antes):
         if GetClipboardSequenceNumber() != sequencia_antes:
             break
     else:
-        return  # o Ctrl+C não copiou nada: não lê a área de transferência
+        return None  # o Ctrl+C não copiou nada: não lê a área de transferência
     texto = ler_texto()
     if not texto or "--------" not in texto:  # todo item do jogo tem separadores
-        return
-    with open(destino("txt"), "w", encoding="utf-8") as f:
+        return None
+    caminho = destino("txt")
+    with open(caminho, "w", encoding="utf-8") as f:
         f.write(texto.replace("\r\n", "\n"))
     winsound.Beep(1200, 90)
+    return caminho
+
+
+def veredito_na_tela():
+    """Um aperto de F8 = um Ctrl+C no jogo, e a janelinha com o veredito do que foi copiado."""
+    global janelinha
+    antes = GetClipboardSequenceNumber()
+    for vk, solta in ((VK_CONTROL, 0), (VK_C, 0), (VK_C, 2), (VK_CONTROL, 2)):
+        keybd_event(vk, MapVirtualKeyW(vk, 0), solta, 0)
+        time.sleep(0.02)
+    caminho = salvar_item(antes)
+    if janelinha and janelinha.poll() is None:
+        janelinha.kill()  # só uma janelinha por vez
+    janelinha = subprocess.Popen([sys.executable, os.path.join(AQUI, "veredito.py"),
+                                  os.path.basename(caminho) if caminho else ""])
 
 
 def salvar_print(janela):
@@ -179,7 +205,7 @@ def em_segundo_plano(funcao, *args):
 def gancho(codigo, wparam, lparam):
     if codigo == 0:
         k = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
-        if k.vkCode in (VK_C, VK_F9) and not k.flags & 0x10:  # 0x10 = tecla simulada
+        if k.vkCode in (VK_C, VK_F8, VK_F9) and not k.flags & 0x10:  # 0x10 = tecla simulada
             if wparam in (0x0101, 0x0105):  # soltou
                 segurando.discard(k.vkCode)
             elif k.vkCode not in segurando:  # ignora repetição de tecla segurada
@@ -189,6 +215,9 @@ def gancho(codigo, wparam, lparam):
                 elif k.vkCode == VK_C and apertada(VK_CONTROL) and not apertada(VK_SHIFT):
                     if jogo_na_frente():
                         em_segundo_plano(salvar_item, GetClipboardSequenceNumber())
+                elif k.vkCode == VK_F8 and not any(map(apertada, (VK_CONTROL, VK_ALT, VK_SHIFT))):
+                    if jogo_na_frente():
+                        em_segundo_plano(veredito_na_tela)
                 elif k.vkCode == VK_F9 and jogo_na_frente():
                     em_segundo_plano(salvar_print, GetForegroundWindow())
     return CallNextHookEx(None, codigo, wparam, lparam)  # o jogo recebe a tecla normalmente

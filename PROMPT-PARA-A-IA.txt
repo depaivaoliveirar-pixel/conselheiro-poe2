@@ -13,7 +13,7 @@ Um app que roda só no meu PC (Windows), numa janela do Edge, ao lado do jogo. E
 - Estima o preço de item raro ("Quanto vale?") pelos anúncios parecidos no site de troca.
 - Com IA ligada (conta Claude, opcional): "Fico com esse?" diz FICAR, DESTRUIR, VENDER NO NPC ou VENDER NO MERCADO.
 - Botão "Quero comprar" nos anúncios: mostra a moeda a levar no inventário (não no baú) e o passo a passo da troca; quem compra sou eu.
-Ele não clica nem aperta teclas no jogo, não compra nada por mim e não usa a minha senha. Quem negocia e compra sou eu, dentro do jogo.
+Ele não clica no jogo (a única tecla que manda é um Ctrl+C quando eu aperto F8), não compra nada por mim e não usa a minha senha. Quem negocia e compra sou eu, dentro do jogo.
 
 O QUE PRECISA TER
 1. Windows com Python 3 (python.org; na instalação, marcar "Add python.exe to PATH").
@@ -26,7 +26,7 @@ COMO USAR
 2. Dar dois cliques em abrir.bat. Abre a janela do programa. Na primeira vez ele abre em Ajustes: escolher o meu personagem (guia é opcional) e salvar.
 3. Para comparar itens: clicar em "Ligar captura" na barra lateral. No jogo, passar o mouse sobre o item e apertar Ctrl+C (um bipe confirma). Na aba "O que caiu", clicar em "E se eu vestir?".
 4. Aba Mercado: escolher o lugar (ex.: Anel), clicar em Procurar (leva uns 30 segundos). Vigias: define o lugar e um preço máximo em exalted; o app confere a cada 15 minutos com ele aberto.
-5. F9 guarda um print da tela do jogo. A pergunta por voz (F10) não funciona nos PCs de amigos.
+5. F8 com o mouse no item mostra o veredito por cima do jogo (com o app aberto). F9 guarda um print da tela do jogo. A pergunta por voz (F10) não funciona nos PCs de amigos.
 
 PROBLEMAS COMUNS (me ajude a diagnosticar)
 - "py não é reconhecido": o Python não está no PATH; reinstalar marcando "Add to PATH".

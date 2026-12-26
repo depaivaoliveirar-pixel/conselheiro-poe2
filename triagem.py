@@ -8,6 +8,7 @@ import re
 import mercado
 import preco
 import raros
+import waystone
 
 LIMITE_MERCADO = 3  # exalted
 
@@ -48,6 +49,8 @@ def _ganho(comp):
 
 def triar(texto, comparar):
     """`comparar(texto)` devolve a comparação com o personagem (ou {"aviso": ...})."""
+    if waystone.eh_waystone(texto):
+        return waystone.avaliar(texto)
     rar, nomes = _cabeca(texto)
     nome = " ".join(nomes) if rar == "Rare" else (nomes[0] if nomes else "Item")
     saida = {"titulo": " · ".join(nomes) or "Item", "veredito": "?", "motivo": "", "preco": ""}

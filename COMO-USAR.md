@@ -9,13 +9,14 @@ O botão **Ligar captura** faz o mesmo que o `ligar.bat` abaixo.
 
 Extras
 
+- **F8** com o mouse em cima de um item: copia e mostra o veredito por cima do jogo (app aberto, jogo em Windowed Fullscreen).
 - **F9**: print da tela do jogo (baú ou inventário). Bipe mais grave.
 - **Ctrl+Alt+F9** ou **parar.bat**: desliga.
 
 Se não tocar o bipe: o programinha está desligado, o jogo não era a janela da frente,
 ou o mouse não estava sobre um item.
 
-O programinha percebe só o Ctrl+C e o F9 que você aperta, não aperta nada por você
+O programinha só age quando você aperta Ctrl+C, F8 ou F9. A única tecla que ele manda ao jogo é um Ctrl+C a cada aperto de F8
 e não guarda o que você digita.
 
 ## E se eu vestir isso?

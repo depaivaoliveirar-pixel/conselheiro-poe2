@@ -21,9 +21,12 @@ sys.path.insert(0, AQUI)
 if sys.stderr is None:
     sys.stdout = sys.stderr = open(os.path.join(AQUI, "app.log"), "a", encoding="utf-8", buffering=1)
 
+import atlas  # noqa: E402
 import boneco  # noqa: E402
 import caminhos  # noqa: E402
 import imagens  # noqa: E402
+import mapas  # noqa: E402
+import memoria  # noqa: E402
 import mercado  # noqa: E402
 import atualizador  # noqa: E402
 import compras  # noqa: E402
@@ -33,6 +36,7 @@ import alvo  # noqa: E402
 import guardados  # noqa: E402
 import runas  # noqa: E402
 import triagem  # noqa: E402
+import waystone  # noqa: E402
 import oportunidades  # noqa: E402
 import preco  # noqa: E402
 from pob_motor import motor  # noqa: E402
@@ -432,7 +436,7 @@ def texto_estimativa(item_texto):
 
 def perguntar_ia(texto, arquivo):
     voz = SourceFileLoader("voz", os.path.join(AQUI, "voz.pyw")).load_module()
-    anexo = None
+    anexo, pergunta = None, texto
     if arquivo:
         anexo = os.path.join(CAPTURAS, os.path.basename(arquivo))
         if anexo.endswith(".txt"):
@@ -440,7 +444,7 @@ def perguntar_ia(texto, arquivo):
                 conteudo = f.read()
             texto += "\n\nTexto do item:\n" + conteudo + texto_estimativa(conteudo)
             anexo = None
-    return voz.perguntar(texto, anexo, INSTRUCOES)
+    return memoria.processar(voz.perguntar(texto, anexo, INSTRUCOES), pergunta)
 
 
 class Pedidos(BaseHTTPRequestHandler):
@@ -510,6 +514,19 @@ class Pedidos(BaseHTTPRequestHandler):
                 nome = os.path.basename(q.get("n", ""))
                 with open(os.path.join(CAPTURAS, nome), encoding="utf-8", errors="replace") as f:
                     self.responder(raros.estimar(f.read()))
+            elif url.path == "/api/mapas":
+                self.responder({**mapas.coletar(CAPTURAS), "waystone": waystone.tela()})
+            elif url.path == "/api/atlas":
+                resistencias, lista = None, None
+                try:  # as dicas continuam mesmo sem personagem escolhido ou sem o log
+                    resistencias = boneco.coletar()["resistencias"]
+                except Exception as erro:
+                    print("Atlas sem personagem:", repr(erro))
+                try:
+                    lista = mapas.coletar(CAPTURAS).get("mapas")
+                except Exception as erro:
+                    print("Atlas sem mapas:", repr(erro))
+                self.responder(atlas.tela(resistencias, lista))
             elif url.path == "/api/passivas":
                 self.responder(passivas.coletar(q.get("estagio") or None))
             elif url.path == "/api/passivas_desenho":
@@ -536,6 +553,8 @@ class Pedidos(BaseHTTPRequestHandler):
                     except Exception as erro:
                         print("Orçamento:", repr(erro))
                         self.responder({"erro": str(erro)[:160] or "Não consegui montar agora."})
+            elif url.path == "/api/memoria":
+                self.responder({"linhas": memoria.listar(), "maximo": memoria.MAXIMO})
             elif url.path == "/api/guardados":
                 self.responder({"itens": guardados.listar()})
             elif url.path == "/api/combinacoes":
@@ -649,6 +668,12 @@ class Pedidos(BaseHTTPRequestHandler):
                 self.responder({"ok": True})
             elif self.path == "/api/mercado":
                 self.responder(mercado.procurar(str(dados.get("lugar", ""))))
+            elif self.path == "/api/mapas_linha":
+                waystone.mudar_nivel(str(dados.get("codigo", "")), int(dados.get("nivel", 0)))
+                self.responder({"ok": True})
+            elif self.path == "/api/atlas":
+                atlas.marcar(str(dados.get("codigo", "")), bool(dados.get("feito")))
+                self.responder({"ok": True})
             elif self.path == "/api/estagio":
                 escolher_estagio(str(dados.get("estagio", "")))
                 self.responder({"ok": True})
@@ -661,7 +686,7 @@ class Pedidos(BaseHTTPRequestHandler):
                         if r.get("veredito") == "GUARDAR":  # o app lembra: quando cair algo que complete, ele avisa
                             if guardados.guardar(texto_item, auto=True).get("ok"):
                                 r["motivo"] += " Guardei na lista de guardados."
-                        elif r.get("veredito") != "?":
+                        elif r.get("veredito") != "?" and not r.get("mapa"):
                             c = guardados.com_guardados(texto_item, traduzir_bases)
                             if c and c["nota"] >= 3:
                                 r["veredito"] = "USAR JUNTO"
@@ -674,6 +699,10 @@ class Pedidos(BaseHTTPRequestHandler):
                     self.responder({"titulo": "Item", "veredito": "?", "motivo": "Não consegui avaliar: %s" % erro, "preco": ""})
             elif self.path == "/api/comparar":
                 self.responder(comparar_item(str(dados.get("texto", ""))[:8000], dados.get("captura")))
+            elif self.path == "/api/memoria_apagar":
+                self.responder({"aviso": memoria.apagar(int(dados.get("id", 0)))})
+            elif self.path == "/api/memoria_trocar":
+                self.responder({"aviso": memoria.trocar(int(dados.get("id", 0)), dados.get("texto", ""))})
             elif self.path == "/api/perguntar":
                 if not config()["ia"]:
                     self.responder({"resposta": "A IA está desligada em Ajustes."})
@@ -682,7 +711,8 @@ class Pedidos(BaseHTTPRequestHandler):
                 else:
                     try:
                         texto = str(dados.get("texto", ""))[:2000]
-                        self.responder({"resposta": perguntar_ia(texto, dados.get("captura"))})
+                        resposta, conflito = perguntar_ia(texto, dados.get("captura"))
+                        self.responder({"resposta": resposta, "conflito": conflito})
                     finally:
                         ia_ocupada.release()
             else:

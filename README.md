@@ -28,7 +28,7 @@ Ele roda **só no seu PC** (Windows), numa janela ao lado do jogo, e responde pe
 A análise com **IA é opcional** (precisa de uma conta Claude). Sem ela, o resto funciona.
 
 ## O que ele **não** faz (regras do jogo)
-- **Não aperta teclas nem clica no jogo** e não compra nada por você.
+- **Não clica no jogo** e não compra nada por você. A única tecla que manda é um Ctrl+C quando você aperta F8.
 - **Não lê a memória do jogo.** Só lê o que você copia com Ctrl+C e o arquivo de log que o jogo mantém.
 - Não pede a sua senha do jogo e **não usa o seu login**. Quem negocia e compra é você.
 - Nada sai do seu PC além das consultas ao site de troca e ao poe.ninja. Seu personagem, histórico e listas ficam **só no seu computador**.

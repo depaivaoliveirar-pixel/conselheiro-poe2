@@ -5,6 +5,7 @@ O guia usa nomes internos antigos das passivas; eles são ligados ao número da 
 das versões anteriores que o Path of Building também guarda.
 """
 import json
+import math
 import os
 import re
 import xml.etree.ElementTree as ET
@@ -12,6 +13,7 @@ import xml.etree.ElementTree as ET
 import atualizar_build
 import boneco
 import caminhos
+import imagens
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARVORES = os.path.join(os.environ.get("APPDATA", ""), "Path of Building Community (PoE2)", "TreeData")
@@ -229,7 +231,6 @@ def _geometria():
         lista_ang = angulos.get(o + 1)
         ang = lista_ang[int(idx[1])] if lista_ang and int(idx[1]) < len(lista_ang) else 0.0
         gx, gy = grupos[int(g[1])]
-        import math
         x, y = gx + math.sin(ang) * raios[o], gy - math.cos(ang) * raios[o]
         asc = re.search(r'ascendancyName="([^"]+)"', b)
         nos[nid] = (round(x), round(y), asc[1] if asc else "")
@@ -266,6 +267,20 @@ def alternar_marca(nome, no):
     return sorted(marcas)
 
 
+RAIO_CENTRO = 1300  # o miolo vazio da árvore (a passiva comum mais próxima fica a ~1440 do centro)
+
+
+def _ao_centro(nos):
+    """O Path of Building guarda a ascensão num canto, fora da árvore; o jogo a mostra no meio."""
+    if not nos:
+        return
+    cx = (min(s[1] for s in nos) + max(s[1] for s in nos)) / 2
+    cy = (min(s[2] for s in nos) + max(s[2] for s in nos)) / 2
+    escala = min(1.0, (RAIO_CENTRO - 150) / max(1.0, max(math.hypot(s[1] - cx, s[2] - cy) for s in nos)))
+    for s in nos:
+        s[1], s[2] = round((s[1] - cx) * escala), round((s[2] - cy) * escala)
+
+
 def desenho(estagio=None):
     """Tudo para a janela desenhar a árvore: posições fixas + estado de cada passiva."""
     nos_geo, ligacoes = _geometria()
@@ -294,7 +309,10 @@ def desenho(estagio=None):
             continue
         saida.append([n, x, y, no["nome"], no["marco"] or ("a" if no["atributo"] else ""), "; ".join(no["efeitos"]).replace("\\n", "; "),
                       "t" if n in tenho else "m" if n in marcas else "", 1 if n in guia else 0, 1 if no["inicio"] else 0, 1 if asc else 0])
+    _ao_centro([s for s in saida if s[9]])
     validos = {s[0] for s in saida}
-    return {"nome": nome, "estagio": alvo, "estagios": list(guias), "nos": saida,
+    arte = {"equipado": [], "classe": ascendencia, "classe_base": raiz.find("Build").get("className")}
+    imagens.ilustrar(arte)
+    return {"nome": nome, "fundo": arte["cena"], "raio": RAIO_CENTRO, "estagio": alvo, "estagios": list(guias), "nos": saida,
             "ligacoes": [[a, b] for a, b in ligacoes if a in validos and b in validos],
             "horas": (__import__("time").time() - os.path.getmtime(caminho)) / 3600}

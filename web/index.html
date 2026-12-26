@@ -239,9 +239,12 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
   <button data-aba="passivas" title="Passivas"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/></svg><span class="rot">Passivas</span></button>
   <button data-aba="gemas" title="Gemas"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6"/></svg><span class="rot">Gemas</span></button>
   <button data-aba="drops" title="O que caiu"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="rot">O que caiu</span></button>
+  <button data-aba="mapas" title="Mapas"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span class="rot">Mapas</span></button>
+  <button data-aba="atlas" title="Atlas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="rot">Atlas</span></button>
   <button data-aba="mercado" title="Mercado"><svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/><path d="M10 20v-6h4v6"/></svg><span class="rot">Mercado<span id="aviso-mercado" hidden> ●</span></span></button>
   <button data-aba="precos" title="Preços"><svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg><span class="rot">Preços</span></button>
   <button data-aba="perguntar" title="Perguntar"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="rot">Perguntar</span></button>
+  <button data-aba="funcoes" title="Tudo o que dá para fazer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg><span class="rot">Funções e sugestões</span></button>
   <button data-aba="ajustes" title="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="rot">Ajustes</span></button>
   <div class="rodape"><span class="ponto" id="ponto"></span><span class="rot" id="estado-captura">Captura desligada</span></div>
 </nav>
@@ -308,7 +311,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
   </section>
 
   <section class="aba" id="drops">
-    <div class="topo"><div><h1>O que caiu</h1><div class="fraco">No jogo: mouse sobre o item e Ctrl+C. F9 guarda um print.</div></div>
+    <div class="topo"><div><h1>O que caiu</h1><div class="fraco">No jogo: mouse sobre o item e Ctrl+C. F8 copia e já mostra o veredito por cima do jogo. F9 guarda um print.</div></div>
       <button class="acao leve" id="ligar">Ligar captura</button></div>
     <div class="alerta">Para o app calcular um item, o jogo precisa estar <strong>em inglês</strong>.</div>
     <form class="busca" id="form-comparar"><textarea id="colado" rows="2" placeholder="Ou cole aqui o texto de um item (do jogo ou do site de troca)"></textarea><button class="acao">E se eu vestir?</button></form>
@@ -321,6 +324,24 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
       <span class="fraco"> Veredito rápido de cada item da lista (sem IA), pelo ganho no personagem e pelo preço.</span></div>
     <div id="triagem" style="margin-top:8px"></div>
     <div id="itens" style="margin-top:8px"></div>
+  </section>
+
+  <section class="aba" id="mapas">
+    <div class="topo"><div><h1>Mapas e mortes</h1><div class="fraco">Lido do log que o próprio jogo escreve. Ele diz onde você morreu, mas não do quê.</div></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Resumo</h2><div id="mapas-resumo"><div class="fraco">Lendo o log…</div></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Onde você mais morre</h2><div id="mapas-piores"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Últimos mapas</h2><div id="mapas-lista"></div></div>
+    <div class="cartao"><h2>Waystones: o que pesa para você</h2>
+      <div class="fraco">No jogo, F8 em cima da Waystone mostra se é para evitar. Escolha aqui o peso de cada linha. A lista vem do SinxVision, de KoraSinx.</div>
+      <div id="mapas-busca" style="margin:10px 0"></div><div id="mapas-linhas"></div></div>
+  </section>
+
+  <section class="aba" id="atlas">
+    <div class="topo"><div><h1>Atlas</h1><div class="fraco">O app não lê o atlas do jogo: marque o que já fez e ele diz o próximo passo. Ordem de guias da comunidade (versão 1.0, dezembro de 2026).</div></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>O que fazer agora</h2><div id="atlas-dicas"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Caminho principal</h2><div id="atlas-caminho"></div></div>
+    <div class="cartao" style="margin-bottom:16px"><h2>Pontos da árvore do atlas, na ordem</h2><div id="atlas-pontos"></div></div>
+    <div class="cartao"><h2>Vale lembrar</h2><div id="atlas-cuidados"></div></div>
   </section>
 
   <section class="aba" id="mercado">
@@ -354,6 +375,16 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
     <div class="topo"><div><h1>Perguntar</h1><div class="fraco">A IA conhece seu personagem e a build. No jogo, segure F10 para falar.</div></div></div>
     <form class="busca" id="form-ia"><textarea id="texto" rows="2" placeholder="O que eu compro primeiro?"></textarea><button class="acao">Enviar</button></form>
     <div id="conversa"></div>
+    <div class="cartao" style="margin-top:16px"><h2>Memória do personagem <span class="fraco" id="memoria-conta"></span></h2>
+      <div class="fraco">Para anotar, escreva ou fale "lembra que…". A IA lê estas linhas em toda pergunta.</div>
+      <div id="memoria"></div></div>
+  </section>
+
+  <section class="aba" id="funcoes">
+    <div class="topo"><div><h1>Tudo o que dá para fazer</h1><div class="fraco">Cada função do app, com um botão que leva até ela.</div></div></div>
+    <div class="cartao troca" style="margin-bottom:16px"><div><h2>Sua sugestão</h2><div class="fraco">Sentiu falta de algo, achou um erro ou ficou confuso? Responda o formulário: é por ele que escolhemos as próximas funções.</div></div>
+      <a class="acao" href="https://docs.google.com/forms/d/e/1FAIpQLSe3-fLmT9l7kj92rHPj1Cq9Zrks_MiKiFlqLbuLnoejUlGXhg/viewform" target="_blank" rel="noreferrer" style="text-decoration:none;white-space:nowrap">Abrir o formulário</a></div>
+    <div id="funcoes-lista"></div>
   </section>
 
   <section class="aba" id="ajustes">
@@ -417,9 +448,114 @@ function abrir(aba){
   $("main").scrollTop = 0;
   if(aba === "ajustes" && window.verLogin) verLogin();
   if(aba === "comprar") carregarComprar();
+  if(aba === "perguntar") carregarMemoria();
   if(aba === "passivas") carregarPassivas();
   if(aba === "drops") carregarGuardados();
+  if(aba === "mapas") carregarMapas();
+  if(aba === "atlas") carregarAtlas();
+  if(aba === "funcoes") montarFuncoes();
 }
+// [grupo, [nome, o que faz, aba, onde parar na aba]]: função nova no app entra aqui também
+const FUNCOES = [
+  ["Meu personagem", [
+    ["Diagnóstico e equipamento", "Vida, resistências, espírito e suas peças; clique numa peça para ver os atributos.", "boneco", "#inventario"],
+    ["Próximos passos", "O que resolver primeiro, em ordem de urgência.", "boneco", "#prioridades"],
+    ["Árvore de passivas", "Compara a sua árvore com a do guia e diz o que pegar primeiro.", "passivas", "#passivas .topo"],
+    ["Gemas", "O que falta para o guia e o que você tem equipado.", "gemas", "#faltas"]]],
+  ["Itens que caem", [
+    ["Veredito na tela (F8)", "No jogo, mouse em cima do item e F8: aparece por cima do jogo se vale usar ou vender.", "drops", "#drops .topo"],
+    ["Copiar e comparar (Ctrl+C e F9)", "Ctrl+C guarda o item, F9 guarda um print. \"E se eu vestir?\" mostra o que muda.", "drops", "#form-comparar"],
+    ["Guardados e combinações", "Testa duas peças guardadas ao mesmo tempo.", "drops", "#guardados-corpo"],
+    ["Triar todos de uma vez", "Veredito rápido de todos os itens da lista.", "drops", "#triar"]]],
+  ["Mapas e atlas", [
+    ["Diário de mapas e mortes", "Quantos mapas, onde você morre mais e os últimos que jogou.", "mapas", "#mapas-resumo"],
+    ["Aviso de Waystone perigosa (F8)", "Escolha o que pesa para você; F8 em cima da Waystone diz se é para evitar.", "mapas", "#mapas-linhas"],
+    ["Guia do atlas", "Próximo passo, caminho principal e ordem dos pontos.", "atlas", "#atlas-dicas"]]],
+  ["Comprar e preços", [
+    ["O que comprar", "O que mais melhora o seu personagem, dentro do seu orçamento.", "comprar", "#comprar .topo"],
+    ["Procurar no mercado", "Os anúncios mais baratos para um lugar do equipamento.", "mercado", "#form-mercado"],
+    ["Vigias de equipamento", "Repete a busca sozinho e avisa quando aparece algo bom.", "mercado", "#vigias"],
+    ["Oportunidades (teste)", "Itens com preço subindo.", "mercado", "#oportunidades"],
+    ["Lista de desejos", "Acompanha o preço do que você quer.", "mercado", "#form-desejo"],
+    ["Consultar preço", "Preço de moedas, runas, gemas e únicos.", "precos", "#form-preco"]]],
+  ["IA e ajustes", [
+    ["Perguntar (e voz com F10)", "Pergunte em português sobre o seu personagem. Precisa de IA.", "perguntar", "#form-ia"],
+    ["Ajustes", "Personagem, guia, estágio, sons, IA, navegador e atualização do app.", "ajustes", "#ajustes .topo"]]]];
+function irPara(aba, alvo){
+  const semIA = aba === "perguntar" && !iaLigada;
+  if(semIA){ aba = "ajustes"; alvo = "#ia"; }
+  abrir(aba);
+  let marcado = false;
+  // duas vezes: a tela pode crescer depois que os dados chegam
+  [60, 800].forEach(ms => setTimeout(() => {
+    const no = $(alvo); if(!no || !$("#" + aba).classList.contains("ativa")) return;
+    const bloco = no.closest(".cartao") || no;
+    bloco.scrollIntoView({block:"start"});
+    if(marcado) return;
+    marcado = true;
+    bloco.style.outline = "2px solid #d2a857"; bloco.style.outlineOffset = "3px";
+    setTimeout(() => { bloco.style.outline = ""; bloco.style.outlineOffset = ""; }, 2500);
+  }, ms));
+}
+function montarFuncoes(){
+  encher("#funcoes-lista", FUNCOES.map(([grupo, itens]) => {
+    const cartao = el("div", "cartao"); cartao.style.marginBottom = "16px";
+    cartao.append(el("h2", "", grupo), ...itens.map(([nome, texto, aba, alvo]) => {
+      const linha = el("div", "linha-ficha"), corpo = el("div"), botao = el("button", "acao leve", "Ir");
+      linha.style.cssText = "align-items:center;gap:12px";
+      corpo.append(el("div", "", nome), el("div", "fraco", texto));
+      botao.onclick = () => irPara(aba, alvo); botao.setAttribute("aria-label", "Ir para " + nome);
+      linha.append(corpo, botao); return linha; }));
+    return cartao; }));
+}
+async function carregarAtlas(){
+  let d; try{ d = await pedir("/api/atlas"); }catch(e){ encher("#atlas-dicas", [el("div", "desce", e.message)]); return; }
+  const marca = (x, texto, detalhe) => {
+    const linha = el("label", "linha-ficha"), caixa = el("input"), corpo = el("span");
+    linha.style.cssText = "justify-content:flex-start;gap:10px;cursor:pointer";
+    caixa.type = "checkbox"; caixa.checked = x.feito;
+    caixa.onchange = async () => { await pedir("/api/atlas", {codigo: x.codigo, feito: caixa.checked}); carregarAtlas(); };
+    corpo.append(el("div", x.feito ? "fraco" : "", texto)); if(detalhe) corpo.append(el("div", "fraco", detalhe));
+    linha.append(caixa, corpo); return linha; };
+  encher("#atlas-dicas", d.dicas.map(t => el("div", "", t)));
+  encher("#atlas-caminho", d.caminho.map((c, i) => marca(c, `${i + 1}. ${c.nome} · ${c.tier}`, c.dica)));
+  encher("#atlas-pontos", d.pontos.flatMap(g => [el("div", "grupo-ficha", g.quando), ...g.itens.map(x => marca(x, x.nome))]));
+  encher("#atlas-cuidados", d.cuidados.map(t => el("div", "fraco", t)));
+}
+function tabela(cabeca, linhas){
+  const t = el("table", "tabela"), topoT = el("tr");
+  cabeca.forEach(c => { const td = el("td", "fraco", c); topoT.append(td); });
+  t.append(topoT);
+  linhas.forEach(l => { const tr = el("tr"); l.forEach(v => tr.append(el("td", "", String(v)))); t.append(tr); });
+  return t;
+}
+async function carregarMapas(){
+  let d; try{ d = await pedir("/api/mapas"); }catch(e){ d = {erro: e.message}; }
+  if(d.erro){ encher("#mapas-resumo", [el("div", "desce", d.erro)]); return; }
+  const vezes = v => v === 1 ? "1 vez" : `${v} vezes`;
+  encher("#mapas-resumo", d.total ? [
+    el("div", "", `${d.total} mapas no log · morreu ${vezes(d.mortes)} dentro deles (e ${vezes(d.fora)} fora, na campanha ou em outras áreas).`),
+    el("div", "fraco", `Nos últimos ${d.recentes} mapas, ${d.sem_morrer} sem morrer.`),
+    ...(d.todas ? [el("div", "fraco", "Não achei o nome do seu personagem no log: estou contando todas as mortes, inclusive as de quem jogou no seu grupo.")] : [])]
+    : [el("div", "fraco", "Ainda não há mapas no log. O jogo precisa estar em inglês para as mortes aparecerem.")]);
+  encher("#mapas-piores", d.piores.length ? [tabela(["Mapa", "Mortes", "Vezes que abriu"], d.piores.map(p => [p.nome, p.mortes, p.vezes]))] : [el("div", "fraco", "Nenhuma morte em mapa.")]);
+  encher("#mapas-lista", d.mapas.length ? [tabela(["Quando", "Mapa", "Nível", "Mortes", "Waystone"],
+    d.mapas.map(m => [`${m.quando.slice(8, 10)}/${m.quando.slice(5, 7)} ${m.quando.slice(11)}`, m.nome, m.nivel, m.mortes || "—",
+      m.pedra ? (m.pedra.join(", ") || "sem linhas da lista") : "não copiada"]))] : []);
+  if(d.por_linha.length) $("#mapas-piores").append(el("div", "grupo-ficha", "Linhas em que você mais morre"), tabela(["Linha", "Mortes", "Mapas com ela"], d.por_linha.map(x => [x.nome, x.mortes, x.mapas])));
+  if($("#mapas-linhas").contains(document.activeElement)) return;
+  const w = d.waystone;
+  const copiar = el("button", "acao leve pequeno", "Copiar texto para a busca do baú");
+  copiar.onclick = async () => { try{ await navigator.clipboard.writeText(w.busca); copiar.textContent = "Copiado! Cole na busca do baú"; }catch(e){ copiar.textContent = w.busca; } };
+  encher("#mapas-busca", w.busca ? [copiar] : []);
+  encher("#mapas-linhas", w.linhas.map(l => {
+    const linha = el("div", "linha-ficha"), nome = el("span", "", l.nome), sel = el("select");
+    nome.title = l.exemplo; sel.setAttribute("aria-label", l.nome);
+    ["Livre", "Cuidado", "Evitar"].forEach((t, i) => { const o = el("option", "", t); o.value = i; o.selected = i === l.nivel; sel.append(o); });
+    sel.onchange = async () => { await pedir("/api/mapas_linha", {codigo: l.codigo, nivel: +sel.value}); sel.blur(); carregarMapas(); };
+    linha.append(nome, sel); return linha; }));
+}
+setInterval(() => { if($("#mapas").classList.contains("ativa")) carregarMapas(); }, 30000);
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => abrir(b.dataset.aba));
 
 let compraDireta = true;
@@ -923,6 +1059,16 @@ function arvDesenhar(){
   if(c.width !== w * dpr || c.height !== h * dpr){ c.width = w * dpr; c.height = h * dpr; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   const X = x => (x - arv.x) * arv.k + w / 2, Y = y => (y - arv.y) * arv.k + h / 2;
+  if(arv.raio && arv.nos.some(n => n.asc)){  // miolo: a ascensão, como no jogo
+    const cx = X(0), cy = Y(0), R = arv.raio * arv.k, img = arv.fundo;
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+    if(img && img.complete && img.naturalWidth){
+      const f = 2 * R / Math.min(img.naturalWidth, img.naturalHeight);
+      g.globalAlpha = .4; g.drawImage(img, cx - img.naturalWidth * f / 2, cy - img.naturalHeight * f / 2, img.naturalWidth * f, img.naturalHeight * f);
+    }
+    g.restore();
+    g.lineWidth = 2; g.strokeStyle = "#8a7443"; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  }
   g.lineWidth = Math.max(1, arv.k * 12);
   for(const [a, b] of arv.lig){
     const A = arv.porId[a], B = arv.porId[b], ambos = (A.e === "t" || A.e === "m") && (B.e === "t" || B.e === "m");
@@ -964,6 +1110,11 @@ async function carregarArvore(){
   const primeira = !arv.pronto; arv.pronto = true;
   arv.nos = d.nos.map(([id, x, y, nome, tipo, efeito, e, guia, inicio, asc]) => ({id, x, y, nome, tipo, efeito, e, guia: !!guia, inicio: !!inicio, asc: !!asc}));
   arv.porId = {}; arv.nos.forEach(n => arv.porId[n.id] = n); arv.lig = d.ligacoes;
+  arv.raio = d.raio;
+  if(!d.fundo) arv.fundo = null;
+  else if(!arv.fundo || arv.fundo.dataset.url !== d.fundo){
+    arv.fundo = new Image(); arv.fundo.dataset.url = d.fundo; arv.fundo.onload = arvDesenhar; arv.fundo.src = d.fundo;
+  }
   arvResumo();
   if(primeira) arvEnquadrar(arv.nos.filter(n => n.e === "t" && !n.asc)); else arvDesenhar();
 }
@@ -1178,14 +1329,34 @@ $("#form-vigia").onsubmit = async e => {
 };
 setInterval(carregarVigias, 60000);
 
+function escolhaMemoria(c){
+  const d = el("div", ""), sim = el("button", "acao pequeno", "Trocar"), nao = el("button", "acao leve pequeno", "Manter a antiga");
+  d.append(el("div", "fraco", `Anotado: ${c.antiga}`), el("div", "", `Novo: ${c.nova}`), sim, nao);
+  sim.onclick = async () => { await pedir("/api/memoria_trocar", {id: c.id, texto: c.nova}); d.textContent = "Troquei."; carregarMemoria(); };
+  nao.onclick = () => { d.textContent = "Mantive a antiga."; };
+  return d;
+}
+async function carregarMemoria(){
+  let d; try{ d = await pedir("/api/memoria"); }catch(e){ return; }
+  $("#memoria-conta").textContent = `(${d.linhas.length} de ${d.maximo})`;
+  encher("#memoria", d.linhas.length ? d.linhas.map(l => {
+    const linha = el("div", ""), b = el("button", "acao leve pequeno", "Apagar");
+    b.onclick = async () => { await pedir("/api/memoria_apagar", {id: l.id}); carregarMemoria(); };
+    linha.style.cssText = "display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:8px";
+    linha.append(el("span", "", `${l.texto} (${l.data})`), b);
+    return linha;
+  }) : [el("div", "fraco", "Nada anotado ainda.")]);
+}
 async function perguntar(texto, captura, botao, saida){
   botao.disabled = true; saida.hidden = false; saida.textContent = "Pensando…";
   try{
-    const resp = (await pedir("/api/perguntar", {texto, captura})).resposta;
+    const r = await pedir("/api/perguntar", {texto, captura}), resp = r.resposta;
     const i = resp.indexOf("\n"), veredito = i > 0 && /^[A-ZÀ-Ú \.!:\-]{4,40}$/.test(resp.slice(0, i).trim());
     saida.textContent = "";
     if(veredito){ saida.append(el("strong", "veredito", resp.slice(0, i).trim()), el("div", "", resp.slice(i + 1).trim())); }
     else saida.textContent = resp;
+    if(r.conflito) saida.append(escolhaMemoria(r.conflito));
+    carregarMemoria();
   }
   catch(e){ saida.textContent = "Não deu certo: " + e.message; }
   botao.disabled = false;
