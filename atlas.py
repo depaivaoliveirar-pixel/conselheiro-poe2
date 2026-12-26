@@ -1,8 +1,8 @@
 """Guia do atlas: o caminho principal, a ordem dos pontos e a dica do próximo passo.
 
 O app não lê o atlas do jogo: quem marca o que já fez é o jogador (atlas.json, pessoal).
-Ordem tirada de guias da comunidade para a versão 1.0 (dezembro de 2026): Overgear (caminho) e
-ConquestCapped (pontos). Pode mudar a cada atualização do jogo.
+Ordem tirada de guias da comunidade para a versão 1.0 (dezembro de 2026): Overgear (caminho),
+ConquestCapped (pontos) e RaidDex (os seis começos). Pode mudar a cada atualização do jogo.
 """
 import json
 import os
@@ -28,6 +28,8 @@ PONTOS = [
     ("p1", "Desde o começo (pontos 1 a 10)",
      ["Fellow Outcasts", "Serle's Legacy", "Energised Runes", "Eons of Domination", "Edict's Aftermath",
       "Multi-Dimensional Lattice", "Eons of Escalation", "Scattered Relics", "Seasonal Blessing", "Eons of Contamination"]),
+    ("extra", "Outros caminhos de começo (opcionais): Caches dá baús fortes; Delwyn dá espíritos Azmeri",
+     ["Treasured Caches", "Delwyn's Tracking"]),
     ("p2", "Depois de uma Gateway (11 a 15)",
      ["Swamp Adept", "Mutating Monsters", "Grass Adept", "Adaptive Biology", "The Journey Ahead (opção Pack Size)"]),
     ("p3", "Depois do Arbiter of Ash (16 a 26)",
@@ -71,7 +73,7 @@ def dicas(feitos, resistencias=None, mapas=None):
     passo = next((c for c in CAMINHO if c[0] not in feitos), None)
     saida.append(f"Próximo passo: {passo[1]} ({passo[2]}). {passo[3]}" if passo
                  else "Caminho principal completo. Agora é escolher o conteúdo que você mais gosta de fazer.")
-    faltam = [n for g, _, nomes in PONTOS for n in nomes if f"{g}:{n}" not in feitos]
+    faltam = [n for g, _, nomes in PONTOS if g != "extra" for n in nomes if f"{g}:{n}" not in feitos]
     if faltam:
         saida.append("Próximos pontos do atlas: " + ", ".join(faltam[:3]) + ".")
     baixas = [f"{r['nome'].lower()} {r['agora']:.0f}%" for r in resistencias or [] if r["agora"] < 75]
